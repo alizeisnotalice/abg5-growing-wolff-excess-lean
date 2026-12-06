@@ -1,6 +1,10 @@
 # A marked recursion for growing Wolff excess
 
-Haotian Tang, Yibo Peng, and Zhihao Zheng
+| Author | Affiliation | Entering cohort |
+| --- | --- | --- |
+| Haotian Tang | School of Mathematical Sciences, Beijing Normal University | 2024 |
+| Yibo Peng | School of Mathematical Sciences, Beijing Normal University | 2025 |
+| Zhihao Zheng | School of Physics and Astronomy, Beijing Normal University | 2026 |
 
 For Albert–Badger–Genschaw Challenge 5, we construct one sequence of bounded, connected open sets $D_n\subset\mathbb R^n$ and interior poles $p_n$ for $n\ge3$. With $i_n(z)=(z,0)$, the exact sections satisfy $i_n^{-1}(D_{n+1})=D_n$ and the poles satisfy $p_{n+1}=i_n(p_n)$. In each domain the ordinary Brownian first-exit law $\omega_{D_n}^{p_n}$ is a probability carried by $\partial D_n$. The upper Hausdorff dimension of this law minus $n-1$ is positive and strictly increases with $n$. The [English manuscript](paper/paper-en.pdf) explains the construction. [LaTeX source](paper/paper-en.tex) · [G26 construction](ABG5/G26ClosedNativeForward.lean) · [ABG Challenge 5](https://arxiv.org/html/2610.28037v1#S2)
 
