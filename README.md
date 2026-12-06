@@ -40,7 +40,7 @@ A supplied native atlas determines the same marked apertures, encoder and finite
 
 The static collar, cell rims, and actual tip cuts are recorded in centered last-vertical coordinates. The tip cuts undergo the same coordinate exchange as the phase. The planar entrance power estimate applies to their actual affine directions. [Static records](ABG5/G26StaticCutAtlas.lean) · [Transported tips](ABG5/G26PositiveBranchNonflat.lean) · [Width tail](ABG5/PhysicalTerminalTail.lean)
 
-The initial reference uses the companion Round 42 high-site estimates. It gives one continuous three-dimensional reference with strict score above $21667200125/1907769991315986$ and a normal witness at every positive attenuation. With that seed, the witnessed forward theorem keeps the actual bounded domains, ordinary exit laws, exact sections and positive attenuations in a single marked sequence. [Witnessed forward theorem](ABG5/G26Forward.lean)
+The initial reference uses the high-site estimates of Tang, Peng and Zheng. It gives one continuous three-dimensional reference with strict score above $21667200125/1907769991315986$ and a normal witness at every positive attenuation. With that seed, the witnessed forward theorem keeps the actual bounded domains, ordinary exit laws, exact sections and positive attenuations in a single marked sequence. [Companion preprint](https://github.com/alizeisnotalice/abg4-exact-dimension-lean/blob/c33a038f6bc4be8f2c85abb889186362903ea732/paper/paper-en.pdf) · [Witnessed forward theorem](ABG5/G26Forward.lean)
 
 ## Reproduction
 
