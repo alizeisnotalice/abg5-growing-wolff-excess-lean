@@ -1,0 +1,16 @@
+ABG5.g26_witnessed : ABG5.G26WitnessedConstruction ⋯
+ABG5.growing_wolff_excess :
+  ∃ D p,
+    (∀ (k : ℕ), IsOpen (D k) ∧ IsConnected (D k) ∧ Bornology.IsBounded (D k) ∧ p k ∈ D k) ∧
+      (∀ (k : ℕ), p (k + 1) = ABG5.euclideanZero (p k)) ∧
+        (∀ (k : ℕ), ABG5.euclideanZero ⁻¹' D (k + 1) = D k) ∧
+          (∀ (k : ℕ),
+              MeasureTheory.IsProbabilityMeasure (Harmonic.harmonicMeasure (D k) (p k)) ∧
+                (Harmonic.harmonicMeasure (D k) (p k)) (frontier (D k))ᶜ = 0) ∧
+            (∀ (k : ℕ),
+                0 < (Harmonic.upperHausdorffDimension (Harmonic.harmonicMeasure (D k) (p k))).toReal - ↑(k + 2)) ∧
+              StrictMono fun k =>
+                (Harmonic.upperHausdorffDimension (Harmonic.harmonicMeasure (D k) (p k))).toReal - ↑(k + 2)
+'ABG4.R42QuarterFinal.generator_and_high_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG5.g26_witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ABG5.growing_wolff_excess' depends on axioms: [propext, Classical.choice, Quot.sound]

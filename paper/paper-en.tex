@@ -1,0 +1,578 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks,pdfauthor={Haotian Tang, Yibo Peng, Zhihao Zheng},
+pdftitle={A marked recursion for growing Wolff excess}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Hd}{\overline{\dim}_{\rm H}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lean}[1]{\texttt{\small\detokenize{#1}}}
+\title{A marked recursion for growing Wolff excess\\[0.35em]
+\large Bounded Brownian domains with exact successive sections}
+\author{Haotian Tang\textsuperscript{1}, Yibo Peng\textsuperscript{2}, and Zhihao Zheng\textsuperscript{3}\\[5pt]
+\parbox{.95\linewidth}{\centering\footnotesize
+\textsuperscript{1} School of Mathematical Sciences, Beijing Normal University, Beijing, China (2024 entering cohort)\\
+\textsuperscript{2} School of Mathematical Sciences, Beijing Normal University, Beijing, China (2025 entering cohort)\\
+\textsuperscript{3} School of Physics and Astronomy, Beijing Normal University, Beijing, China (2026 entering cohort)}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We construct a bounded, connected open set $D_n\subset\R^n$ with an interior pole $p_n$ for each $n\ge3$. Appending a zero coordinate identifies $D_n$ with the exact section of $D_{n+1}$ and takes $p_n$ to $p_{n+1}$. The upper Hausdorff dimension of the ordinary Brownian exit law in $D_n$ from $p_n$, minus $n-1$, is positive and strictly increases with $n$. This answers the growing-excess challenge of Albert, Badger and Genschaw. The construction raises a marked reference with summable loss, attenuates it to a prescribed score, and uses a protected sector to retain the previous section. The Lean proof combines the native terminal charts and Brownian comparison with the companion Round 42 generator and high-site estimates.
+\end{abstract}
+
+\section{Growing excess for Brownian exit laws}
+For a finite pole $p$ in a bounded connected open set $D\subset\R^n$, let $\omega_D^p$ be the law of the exit point of standard Brownian motion started at $p$. Write
+\[
+ \Hd\mu=\inf\{\dim_H F:F\text{ is Borel},\ \mu(F^c)=0\},\qquad
+ w(D,p)=\Hd\omega_D^p-(n-1).
+\]
+The usual change-of-pole result identifies the null sets for different interior poles in a connected domain. We keep the pole in the notation whenever the law matters. Challenge 5 asks for a single construction with positive strictly increasing excess in ambient dimensions $3,4,\ldots$ \cite[\S2]{ABG}.
+
+\begin{theorem}[Growing Wolff excess]\label{thm:growing}
+There is a sequence of bounded, connected open sets $D_n\subset\R^n$ and interior poles $p_n$ for $n\ge3$, with
+\[
+ D_{n+1}\cap(\R^n\times\{0\})=D_n\times\{0\},\qquad p_{n+1}=(p_n,0)
+\]
+for every $n\ge3$. Each $\omega_{D_n}^{p_n}$ is a probability measure carried by $\partial D_n$, and
+\[
+ 0<w(D_n,p_n)<w(D_{n+1},p_{n+1})\qquad(n\ge3).
+\]
+\end{theorem}
+
+The proof combines the marked selection below with the physical construction in \S\ref{sec:bridges}. The corresponding Lean declaration is \lean{ABG5.growing_wolff_excess}.
+
+\subsection{Marked forward selection}
+In the G26 construction \cite{G26}, a state remembers both the domain it actually produced and the full-amplitude prototype to use at the next step. Small increments in the first quantity can coexist with small losses in the second.
+
+At level $k=n-3$, let $s$ be a state, $D(s)\subset\R^{k+3}$ its realized set, $a(s)$ its score and $r(s)$ its marked reference. Write $e(r)$ for the reference height. A fixed rule gives the following data.
+\begin{enumerate}
+\item A three-dimensional reference $r_0$ satisfies $e(r_0)>0$. Each $r$ has a continuous profile $f_r:[0,1]\to\R$ with $f_r(0)=0$ and $f_r(1)=e(r)$.
+\item From $r$ and $\eta>0$ the rule supplies $r'=L(r,\eta)$ in dimension one higher, with $e(r')\ge e(r)-\eta$. It need not know any subsequent input.
+\item There is an initial state at parameter $t$ with mark $r_0$ and score $f_{r_0}(t)$. Gluing an old state $s$ to a reference $r'$ at $t$ gives $s'$ with mark $r'$, $\{z:(z,0)\in D(s')\}=D(s)$, and
+\[
+ f_{r'}(t)\le a(s')\le\max\{a(s),0,f_{r'}(t)\}.
+\]
+\end{enumerate}
+\begin{theorem}[Marked forward selection]\label{thm:forward}
+Under these hypotheses there is a single sequence $s_k$ with $D(s_{k+1})\cap\{y=0\}=D(s_k)\times\{0\}$ and $0<a(s_0)<a(s_1)<\cdots$. The mark of each successor is $L(r(s_k),\eta_k)$ for an explicit sequence with finite sum.
+\end{theorem}
+\begin{proof}
+Choose a rational $q$ with $0<2q<e(r_0)$. Put $d_k=q2^{-k}$, $R_k=q+d_k$ and $\eta_k=d_k/2$. Then $R_{k+1}=R_k-\eta_k$ and $\sum\eta_k=q$. Choose the rational windows
+\[
+ A_k=q-\tfrac34d_k,\qquad T_k=q-\tfrac{11}{16}d_k,\qquad B_k=q-\tfrac58d_k.
+\]
+Since $0<d_k\le q$, we have $0<A_k<T_k<B_k<A_{k+1}<q$. On a reference satisfying $e(r)\ge R_k$, the intermediate value theorem gives a $t\in[0,1]$ with $f_r(t)=T_k$. Apply this to $r_0$ to initialize. From the current state choose the next full-amplitude reference with loss $\eta_k$. Its height is at least $R_{k+1}$. Calibrate that reference to $T_{k+1}$. Both gluing bounds now give equality to $T_{k+1}$ since $T_k<T_{k+1}$. Recursion on $k$ produces all marks and all sections simultaneously. Classical choice of an intermediate parameter is used at these transitions. The argument supplies no decision procedure for equality of harmonic dimensions.
+\end{proof}
+The application in \S\ref{sec:bridges} verifies these hypotheses for bounded, open, connected $D(s)$ and $a(s)=w(D(s),p_s)$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm and 5mm,
+  stage/.style={draw=black!55,rounded corners=2pt,text width=.24\linewidth,
+    minimum height=10mm,inner sep=4pt,align=center,font=\small},
+  flow/.style={-{Stealth[length=2mm]},semithick}]
+  \node[stage] (old) {Full-amplitude mark $r_k$ and aperture exponent};
+  \node[stage,right=of old] (cutoff) {Finite width cutoffs\\and marked windows};
+  \node[stage,right=of cutoff] (sweep) {Swept macrocell, collar and witness cap};
+  \node[stage,below=of sweep] (chart) {Terminal charts and closed aperture supports};
+  \node[stage,left=of chart] (repeat) {Repeated reset domain\\and its root law};
+  \node[stage,left=of repeat] (gain) {List concentration and entropy with loss $\eta_k$};
+  \node[stage,below=of gain] (next) {Next full-amplitude mark $r_{k+1}$};
+  \node[stage,right=of next] (select) {Attenuation to\\score $T_{k+1}$};
+  \node[stage,right=of select] (glue) {Protected gluing and exact section of $D_{k+1}$};
+  \node[stage,below=of glue] (section) {Retained bounded domain $D_k$};
+  \draw[flow] (old) -- (cutoff);
+  \draw[flow] (cutoff) -- (sweep);
+  \draw[flow] (sweep) -- (chart);
+  \draw[flow] (chart) -- (repeat);
+  \draw[flow] (repeat) -- (gain);
+  \draw[flow] (gain) -- (next);
+  \draw[flow] (next) -- (select);
+  \draw[flow] (select) -- (glue);
+  \draw[flow] (section) -- (glue);
+\end{tikzpicture}
+\caption{Dependencies for one lift and the subsequent selection. The outgoing full-amplitude mark is used in the next lift, and the bounded domain is retained in the next exact section.}
+\label{fig:marked-dependencies}
+\end{figure}
+
+\section{The finite block and its frame}
+For the geometric description in dimension $n+1$, write $(x,y,t)$ with $x\in\R^{n-1}$ the old horizontal coordinates, $t$ the old vertical coordinate, and $y$ the new coordinate. This ordering is for display. The embedding in Theorem~\ref{thm:growing} retains the original order of the old coordinates and appends $y=0$. Stop the old construction at physical side $8^{-m}$. Take $L=8^a$ for an integer $a\ge1$ and use every complete lattice cube of side $l=L^{-1}$ in the old-coordinate part of the unit root after excluding a small outer collar. Every unused point in that part lies within one cell diameter of the collar. The maximum reset side $l8^{-m}$ is again octadic. In the new direction take a transverse interval $I$ filling the root except for the collar at both ends. Sweep each copy at scale $lp(y)$, where
+\[
+ p(y)=\min\{1,\operatorname{dist}(y,\partial I)/(Wl)\},\quad y\in I,
+ \qquad p(y)=0\quad(y\notin I).
+\]
+The central strip genuinely agrees with a finite product. On each affine piece of $p$, a face of equation $v\cdot u=c$ sweeps the plane $v\cdot(X-X_0)=clp(y)$. At zero scale the perturbation terminates on the base plane. One then recuts the terminal faces in isotropic Whitney cubes of side at most $l8^{-m}$ and inserts a fresh similar copy of the entire block in each terminal site. The infinite active root repeats the caps and the resets. A fixed outward witness tent lies in the unused collar. These features distinguish the active root from the protected portion swept for its section.
+
+To attenuate with parameter $t$, scale the central prototype and its marks by $t$. In the surrounding frame every box has at most two widths, chosen from $t,(1-t)/2$. For a box with lower corner $b$, lengths $a_i$ and pitch $s=\min_i a_i$, a child indexed by $j\in\N^d$ has lower corner $b_i+j_i s$ and lengths
+\[
+ c_j(s,a)=\max\{0,\min(s,a-js)\}.
+\]
+Each call emits only its own zero-index cube, of side $s$ and lower corner $b$. Make a separate recursive call for every other clipped box, \emph{including full cubes}. A call whose box is already a full cube emits that cube and all of its other children have zero width. Retain all vanishing calls with side zero. For a fixed word of nonzero child indices, positions and emitted side lengths are continuous by induction using addition, multiplication, finite minima and maxima. At the tie $a=(m+1)s$, the $m$th width equals $s$ and the $(m+1)$st equals zero. On increasing $a$ by $0\le\delta\le s$ these become $s,\delta$. On decreasing $a$ by $\delta$ the $m$th width becomes $s-\delta$. In particular a clipped box that becomes full emits its lower-corner cube under the same call label on both sides of the tie.
+For $s,a\ge0$ we have the telescoping identity
+\[
+ c_j(s,a)=\min(a,(j+1)s)-\min(a,js).
+\]
+Thus $\sum_{j<J}c_j(s,a)=a$ for $Js\ge a$. Multiplication across coordinates proves exact volume partition in every finite dimension. For a nonzero partial child of a two-width parent, decrement each truncated index. Its full partner has all side lengths $s$, and the subset of decremented coordinates recovers the partial child. There are at most $2^d-1$ partial partners. This count alone does not give a mass bound without geometric control of the boundary law.
+
+For the panel diagnostic take a horizontal planar disk and the $d$ positive-coordinate facets of a tent with slopes $a>0$. In its scale-normalized coordinates the normals are $(0,1)$ and $(-ae_i,1)$. Normalize a translation direction $(u,v)$ by $\max(\max_i|u_i|,|v|)=1$. If both endpoints of a segment of a fixed positive length stay in the corresponding thin slabs, their offset gives bounds $|v|\le\eps$ and $|v-au_i|\le\eps$ after division by the segment length. Then $a|u_i|\le2\eps$. For $\eps<1$ and $2\eps<a$ this is impossible. To apply the local conclusion to every active patch one still needs a complete smaller coded cylinder in each such patch and uniform control of the final boundary displacements from its witness panels.
+
+Here is an exterior-ball estimate for the whole array at a fixed slice. Let the horizontal footprints $Q_i$ be pairwise disjoint and let the outward part of each cell have depth at most one eighth of its distance from $Q_i^c$. Form the common envelope $g$, equal to $\operatorname{dist}(u,Q_i^c)/8$ inside $Q_i$ and zero elsewhere. It is $1/8$-Lipschitz: within one cell use the distance inequality; when leaving that cell use the distance to the other point as an upper bound on the first wall distance. All the fluid satisfies $t\ge-g(u)$. At a boundary anchor $(u,t)$ with $t\le0$, if $g(u)\le r/4$, the ball of radius $2r/9$ centered at $(u,t-r/2)$ is exterior, since the possible vertical rise and the variation of $g$ sum to at most $(1+1/8)2r/9=r/4$. Otherwise $B(u,2r)$ belongs to one footprint. In this enlarged ball the array agrees with a single predecessor model, even at its frontier. Any exterior ball there of radius $ar$ at distance at most $r$ from the anchor therefore transfers for $a\le1$. The array has exterior aperture $\min(a,2/9)$, uniformly in the number of footprints.
+
+For the exterior-ball part of the cap comparison, take a fixed horizontal fluid envelope $H$ and bounded prototype sets $K_i\subset\overline B(0,R)$ at their physical scales. Put $F_y=H\cup\bigcup_i(c_i+p(y)K_i)$, where the amplitude is the positive part of the minimum of $1$, $(y-y_-)/w$ and $(y_+-y)/w$. In particular $|p(y)-p(t)|\le |y-t|/w$. Each point in $F_y$ has a companion in $F_t$ within $R|y-t|/w$: keep an $H$-point fixed, or use the same prototype point and center in both slices. This includes zero amplitude and arbitrarily many copies. If an open swept domain has horizontal sections contained in these envelopes and $B(z,a r)$ is disjoint from $F_t$, then its full Euclidean complement contains the ball
+\[
+ B\big((z,t),a r/(1+R/w)\big).
+\]
+Indeed any fluid point within that radius would have in $F_t$ a companion whose horizontal distance from $z$ is less than $ar$. Lifting $z$ at the anchor height preserves its distance to the anchor. Thus fixed-slice exterior holes at all scales needed in the Brownian estimate below transfer directly through the caps, including their tips and the junction with the middle interval. With $R=O(l)$ and $w=Wl$ the loss is uniform in $m,l$. For the repeated domain, suppose each fluid point $y$ is approached by reset locations $x_j$ with $x_0$ in the frozen closed fluid phase and $|x_j-x_{j+1}|\le Hq^j$, $q<1$. The distance to $x_0$ is at most $H/(1-q)$. A frozen exterior aperture $b$ on all tested scales $rL^j$ then gives aperture $b/2$ for the repeated domain provided $H/(1-q)\le br/2$. One may instead prove this bound generation by generation. For a copy map with Lipschitz constant $s$, an inserted point within $h$ of a local foot maps to a point within $sh$ of the corresponding old closed phase. If each added generation has displacement at most $Hq^j$ into the preceding closed phase, induction bounds the distance from stage $j$ to the initial phase by $H(1-q^j)/(1-q)$. The distance-to-set function is continuous, so the estimate extends both to the intermediate closures and to the closure of the union of all finite stages. This version needs no existence of infinite addresses. The exterior estimates reduce the remaining shape verification to predecessor apertures, tagged slice anchors, support disjointness, wall depth and the one-generation placement bounds. Interior Harnack chains still require separate proof.
+
+\subsection{Two-phase geometry of the capped and repeated blocks}
+
+For an open set $V$ write its closed phases as $\overline V$ and $V^c$. A phase comparison with error $\eps r$ on a ball means that a point of either closed phase in that ball has a point of the matching model phase within $\eps r$, and conversely. Companions may lie just outside the ball. A uniform domain has curves of length at most $K$ times the endpoint distance and with boundary clearance at least $K^{-1}$ times the shorter distance to an endpoint measured along the curve.
+
+\begin{lemma}[Local phase comparison]\label{lem:stability}
+Given $K$, there exist $M$ large and $\eps>0$ small such that the following test suffices for two-sided NTA. At every boundary center and radius $r$, the closed phases on $B(z,Mr)$ admit phase comparison with error $\eps r$ to a domain whose two open phases are $K$-uniform and whose boundary has two corkscrews with aperture $K^{-1}$. The resulting constants depend only on $K$.
+\end{lemma}
+\begin{proof}
+Both model phases come within $\eps r$ of $z$. The segment joining two such points meets the model boundary within $\eps r$. Model phase balls at scale $r/2$ about the resulting point survive with their radii decreased by $\eps r$. For the interior ball use closeness of the actual closed complement to the model complement. For the exterior ball use closeness of the actual closed fluid to the model closed fluid. This also shows that the exterior phase has the same boundary as the fluid.
+
+Consider two points of one phase with clearance at least $r$ and separation at most $Ar$, one of them having clearance at most $Ar$, for any fixed $A$. Take a comparison ball about its nearest boundary point. For $M$ large in terms of $A,K$, it contains the two points and the model uniform curve between them. The endpoints have model clearance at least $(1-\eps)r$. The curve has clearance bounded below by $c(K)r$: near the ends use the endpoint clearances and the distance inequality, and on the remaining part use the uniform-curve bound. A bounded chain of balls along the curve therefore transfers to the actual phase if $\eps$ is small. This gives the bounded-ratio Harnack-chain test in both phases. To extend it to arbitrary ratios, join each point to a nearby corkscrew at the scale of its clearance and then double the corkscrew scales up to the endpoint separation. Neighboring corkscrews have clearance comparable to the smaller scale and separation bounded by a fixed multiple of it, so only one fixed $A$ is needed. Join the two final corkscrews by the same test. Pairs whose separation is less than half their smaller clearance can use a single ball. The two-sided chain and corkscrew conditions then give two-sided NTA and uniformity of each open phase \cite{JK,GO}.
+\end{proof}
+
+Suppose the frozen predecessor cutoffs have common two-sided uniform constants and are outward perturbations of the plane confined over their respective cubes with wall-depth bound $\eta\operatorname{dist}(x,\partial Q)$. At a fixed cap amplitude, write their scaled disjoint footprints as $Q_i$, and $g_i(x)=\eta\operatorname{dist}(x,Q_i^c)$ on $Q_i$, zero outside. Then $g=\sup_i g_i$ is $\eta$-Lipschitz. The fixed-slice array has uniform phases with constants independent of the number and sizes of the footprints. In the fluid, points projected into the same footprint use the corresponding isolated model. Its inclusion in the array preserves clearance. For a pair projected into different footprints with separation $r$, each base point in a footprint has wall distance at most $r$. Move each point, inside its isolated model, to the same projection at height at least $r$ and at distance $O((1+\eta)r)$, keeping an endpoint already above this height fixed. A point outside all cells uses the upper half-space. The resulting upper points join by a segment of clearance at least $r$. The concatenated curve has length $O(r)$. Along an end curve use the uniform-curve bound away from the joining point and its clearance at least $r$ in a neighborhood of that point. This gives the required clearance in arclength from the original endpoints.
+
+For the exterior use auxiliary models obtained from the isolated exteriors by the bi-Lipschitz shears $t\mapsto t-\sup_{j\ne i}g_j(x)$. They lie in the actual exterior and agree with it at projections in $Q_i$. For a point outside all footprints use the half-space exterior sheared by $g$. Each auxiliary exterior contains the common Lipschitz region $t<-g(x)$. For endpoints in different cells, move each to its own projection at depth at least $r$ below this graph. The wall-distance bound gives displacement $O((1+\eta)r)$, and the graphs give clearance comparable to $r$ there. Use uniform curves in the auxiliary exteriors for those moves. The two lowered points have separation $O(r)$ and join in the common Lipschitz region with clearance at least a constant times $r$, by descending a further $O(r)$, moving horizontally and returning upward. The same endpoint clearance argument gives the exterior uniform bound. Uniform curves give corkscrews at all scales here: from a point arbitrarily close to the boundary follow the curve toward a point at distance greater than twice the test radius, stopping at an arclength comparable to that radius.
+
+Taking the product of the array with a line preserves these conditions. To check a bounded-ratio chain, move first in the array along a uniformly cleared chain between the projected points, then along the transverse line. Clearance is the array clearance and the total transverse displacement is bounded by the same separation ratio. The phase balls lift at the same transverse coordinate. Thus the product is a two-sided uniform model with constants independent of the array.
+
+Both closed phases of the slice change by at most $Cl|p-p'|$ between any two amplitudes $p,p'$. For the fluid keep upper points fixed and use homothety for the lower points. For the complement keep points already below both bulges fixed. For remaining points within an old scaled footprint and at comparable positive amplitudes, apply homothety in that footprint. Its displacement is $O(l|p-p'|)$ since only points of depth $O(l\max(p,p'))$ need to move. If the amplitudes differ by a factor of at least two, descent below both bulges costs $O(l\max(p,p'))=O(l|p-p'|)$. For a point outside the old footprint but inside the new one, move horizontally to the new footprint wall, displaced from the old one by at most $Cl|p-p'|$. These assertions apply to $p=0$ by the half-space limit. Closed fluid sections of the sweep are exactly these closed fluid slices: one inclusion follows by the uniform displacement bound, and the other by taking the closure of the open slice. Complement sections follow directly from the definition.
+
+Because $p$ has Lipschitz constant $1/(Wl)$, on a comparison ball of radius $Mr$ the two phases of the sweep are within $CMr/W$ of the fixed slice product through its center. Choosing $W$ large gives Lemma~\ref{lem:stability} for the frozen sweep, including the tips. A graph witness supported in the flat collar and at positive separation from the cap region is handled by its own Lipschitz model on balls meeting only the witness. A comparison ball meeting both has radius bounded below by the separation divided by $2M$, so a witness of height $O(l)$ is included in the error for large $L$. This proves frozen two-sided constants uniform in the cutoff depth.
+
+For the reset argument, assume the frozen polyhedral boundary is locally flat on the relative interiors of its marked faces. Take terminal cubes with clearance at least $A$ times their sides from face edges and parent root walls. Their full open double pyramids of a fixed aperture $b$ are flat before insertion, provided $A$ is large in terms of the frozen phase constants and $b$. Indeed a flat boundary disk of radius $R$ forces the two phases to occupy the two local half-balls at radius $cR$. A uniform curve cannot join points of one phase on opposite sides there without crossing the disk, and nonempty phase corkscrews put the two phases on opposite sides. The boundary has empty interior because of the corkscrews, so the half-balls have no further boundary. Two terminal pyramids cannot intersect unless the normal projections of an intersection point onto their cubes lie in the same larger flat disk. Then their planes agree by local flatness and the disjoint flat bases give disjoint interiors. Wall clearance likewise places the pyramids inside the parent support if the frozen shape lies in a thinner aperture than $b$.
+
+The remaining comparison uses just a quantitative bound for the repeated thin aperture, as follows. Let the frozen height be $H$ and its root aperture be $\eta$, in unit coordinates. Suppose the normalized copies have side ratios at most $q<1$. In any child's coordinates the distance of added fluid from its preactivation plane is at most $H$ times its side divided by $1-q$. This follows by adding the normal displacements between finite stages and extends to the closed phases; the change is outward inside the child's support. For a first-generation site of side $s$, project a displaced point onto this site's plane to obtain a frozen companion within $Hs/(1-q)$ and with parent wall clearance at least $As$. The new parent wall distance is at least the old one minus this displacement. Thus in every parent support the entire changed phase lies in an aperture of size at most
+\[
+       \eta_*=\frac{\eta+H/(A(1-q))}{1-H/(A(1-q))}
+\]
+relative to its preactivation plane, provided $H<A(1-q)$. This follows by dividing the new height bound by the new wall distance; points already in the frozen change obey the original aperture. The same containment holds for finite partial stages.
+
+On a comparison ball choose the deepest support containing the whole ball, using the flat plane if none does. Such a support is unique when present and has finite depth, since the diameters shrink uniformly. Compare with its frozen model. Every next child support meeting the ball fails to contain it. Therefore any changed point of the ball inside such a child lies within $2Mr$ of the child's support wall. Within the thin aperture its distance to that wall is at least $c(b-\eta_*)$ times the base wall distance, by the planar facet equations. The changed point is consequently at normal height at most $C\eta_*Mr/(b-\eta_*)$. Added fluid has a companion on the preactivation plane in the old closed fluid. A point removed from the old closed exterior can move just below the thin aperture along the outward normal to reach the new closed exterior inside the same support. Both moves have size at most $C\eta_*Mr/(b-\eta_*)$. Inclusions in the other directions follow from the outward replacements. This is the comparison test once $H,\eta$ are small enough, attained by increasing $L$ at fixed collar width. It yields common corkscrews and chains for the repeated domains and their finite stages. The argument assumes the indicated face chart, wall clearances and nesting for the chosen terminal sites. It gives geometry constants independent of the depth and of the number of sites, and uses no entropy estimate.
+
+\section{From concentration to information}\label{sec:info}
+Code the half-open cells of mesh $s>0$ by $j_s(x)_i=\lfloor x_i/s\rfloor$. If $\|X-Y\|_\infty\le s$, the two floor indices differ by at most one in each coordinate. Hence for any $k$-cell list $S$ and any coupling,
+\[
+ \PP\{j_s(Y)\in S\}\le
+ \sup_{|U|\le3^d k}\PP\{j_s(X)\in U\}
+ +\PP\{\|X-Y\|_\infty>s\}.
+\]
+This works on the cell walls as well. For an exact-dimensional law of dimension $D$, choose $D-\delta<D-\delta/2<D$. Outside an exceptional set of arbitrarily small mass, all balls at sufficiently small radii have mass bounded by the $(D-\delta/2)$th power of their radii. A cell containing such a point lies in the ball about it of radius $2\sqrt d\,s$. A union of $O(s^{-(D-\delta)})$ cells therefore has mass tending to zero. The same applies to a fixed finite mixture.
+
+\begin{proposition}\label{prop:entropy}
+Let $(p_i)$ be a probability on a countable alphabet with finite Shannon entropy. If every list of at most $k\ge1$ letters has mass at most $\eps$, then
+\[
+ -\sum_i p_i\log p_i\ \ge\ (1-\eps)\log k.
+\]
+\end{proposition}
+\begin{proof}
+There are at most $k$ letters of mass at least $1/k$, since their masses sum to at most one. Each remaining positive term contributes at least $p_i\log k$. The remaining mass is at least $1-\eps$. Zero weights contribute zero.
+\end{proof}
+This applies to each conditional future law separately, so averaging preserves the bound. The conditional premise cannot be inferred merely from a small list mass in one unconditioned root law. If $J\ge0$ is an integer scale overshoot, Tonelli gives $\mathbb E J=\sum_{j\ge0}\PP\{J>j\}$. A uniform geometric tail bounds this mean by $C/(1-\rho)$. For block entropies $H_m(x)$, continuity of each $H_m$ and a uniform bounded information defect giving $0\le H_m(x)/m-h(x)\le C/m$ imply continuity of $h$ by uniform convergence. Entrywise continuity of finitely many marked lengths alone does not yield these entropy hypotheses.
+
+\subsection{The actual exit law on the comparison cylinder}
+Let $D\subset\R^n$ be any open set, $p\in D$ and $c\in\R$. Split Euclidean Brownian motion in $\R^{n+1}$ into the old Brownian path $B$ at $p$ and the independent scalar noise $Z$. Coordinate independence here is independence of the entire continuous paths. The ordinary exit time of $D\times\R$ is exactly $\tau_D(B)$. Restrict the joint path measure to finite exit times. This event depends solely on the base path and preserves the independent transverse Wiener factor. On this restricted law the time is positive almost surely by openness and $B_0=p$. The exit location is $(B_{\tau_D},c+Z_{\tau_D})$. Given $B$, the conditional transverse law is Gaussian with mean $c$ and variance $\tau_D(B)>0$. Its strictly positive density makes it equivalent to Lebesgue measure. Fubini applied to the vertical sections of each Borel set $S$ gives
+\[
+ \omega_{D\times\R}^{(p,c)}(S)=0
+ \quad\Longleftrightarrow\quad
+ (\omega_D^p\otimes\mathcal L^1)(S)=0.
+\]
+Suppose the base exit law $\mu=\omega_D^p$ is nonzero and has almost-everywhere local dimension $d$. This includes any base above a fixed coordinate lower bound, since the corresponding scalar Brownian coordinate crosses that height almost surely. In the max product metric equal-radius balls are exact rectangles. At interior points of a bounded transverse interval $I$, the second ball mass of $\mathcal L^1|_I$ equals $2s$ for sufficiently small $s$. The quotient of log ball mass by $\log s$ on $\mu\otimes(\mathcal L^1|_I)$ therefore tends to $d+1$ almost everywhere. The finite measure is nonzero. Its upper Hausdorff dimension equals this limit, by the full-carrier criterion. Exhausting the line by bounded open intervals gives upper dimension $d+1$ for $\mu\otimes\mathcal L^1$. The split-coordinate linear isomorphism is bi-Lipschitz, and the two measures have identical full Borel carriers. Consequently
+\[
+        \Hd\omega_{D\times\R}^{(p,c)}=d+1 .
+\]
+This identifies the dimension of the actual product comparison law. The marginal identity holds even when $D$ is unbounded and non-exit paths are excluded. The Lean results use the actual path-space Wiener probability and its first-exit map. This comparison concerns the infinite cylinder. Transferring its estimates to the shared patch of a capped block still requires boundary comparison.
+
+For an increasing sequence of open sets $D_j$ with bounded union $D$, stop the same Wiener path on all sets. At a finite exit from $D$, compactness of each earlier path segment in $D$ yields $\tau_{D_j}\uparrow\tau_D$ and hence almost sure convergence of exit locations. Fix a physical grid mesh $s>0$ and $\epsilon>0$. The chance of displacement at least $s$ tends to zero, uniformly with respect to the subsequent choice of a list of cells. If every list of at most $3^dk$ mesh cells has $\omega_D^p$-mass at most $m$, every list of at most $k$ such cells has $\omega_{D_j}^p$-mass at most $m+\epsilon$ for all sufficiently large $j$. This conclusion at fixed $s$ does not control the coupled choice $s=s_m\downarrow0$ in the entropy argument.
+
+\subsection{Planar entrance and flux normalization}
+For the outward half-space models there is an exact physical choice of measure before normalizing a root. Suppose
+\[
+ H^+=\{t>0\}\subset D\subset\{t>-H\}
+\]
+with $H<\infty$ and $D$ open. Every Brownian path exits almost surely by recurrence of its last coordinate. Write
+\[
+ U(z)=z_N-\mathbb E_z(B_{\tau_D})_N,\qquad
+ \nu(A)=\int_{\mathbb R^{N-1}}\omega_D^{(x,0)}(A)\,dx .
+\]
+Time-zero exit is used at exterior starting points. Then $\nu$ is locally finite, $\Delta U=\nu$ distributionally, and $\nu$ has exactly the null sets of every finite pole in $H^+$.
+
+In the interior, the bounded expected exit coordinate is harmonic by the Markov property. When the domain has exterior corkscrews it extends continuously to the boundary with the prescribed coordinate data. This follows, for example, from the multiscale exit-displacement estimate below. Nonnegativity of $U$ follows by optional stopping of the vertical coordinate at exit or at height $B$. The stopped coordinate is bounded, and as $B\to\infty$ the contribution of paths exiting below that height tends to the expected exit coordinate. The remaining contribution is $B$ times the probability of reaching the height before exit. Thus $U\ge0$, and the strong maximum principle makes it positive on a connected domain because $U\ge t>0$ in the upper half-space.
+
+Indeed the first hitting time of $t=0$ from height $v>0$ is almost surely finite and positive. The independent horizontal displacement has a nondegenerate Gaussian conditional law at each such time. Its mixture $\eta_v$ is equivalent to horizontal Lebesgue measure. Strong Markov therefore gives the null-set claim. Integrating over all starting horizontal positions and using Tonelli and translations gives
+\[
+ \int\omega_D^{(x,v)}(A)\,dx=\nu(A).
+\]
+Choose a smooth probability density $\rho$ on $(0,\epsilon)$ and put $g(t)=\int (v-t)_+\rho(v)\,dv$, $b=\int v\rho(v)\,dv$. Write $Gf(z)=\mathbb E_z\int_0^{\tau_D} f(B_s)\,ds$. This killed occupation operator is symmetric for Lebesgue measure: reverse the product of Gaussian transition densities at dyadic observation times, requiring every sample to have clearance at least $\delta>0$ from the complement. Refine the mesh, then let $\delta\downarrow0$. Continuity and compactness give the event $s<\tau_D$; first use bounded integrable endpoint tests and then monotone truncation. Integrate in $s$ to obtain symmetry.
+
+Since $g''=\rho$, stopped Itô at $\tau_D\wedge T$ gives $G\rho(z)/2=\mathbb E_z g((B_{\tau_D})_N)-g(z_N)$ as $T\to\infty$. The derivative of $g$ is bounded, and $0\le g\le H+\epsilon$ on the stopped path from an interior pole. At exterior poles the equality is immediate. In particular $G\rho\le 2(H+\epsilon)$. For $\phi\in C_c^\infty$, symmetry gives $\int \rho G|\Delta\phi|\le 2(H+\epsilon)\|\Delta\phi\|_1$. Dynkin's formula integrated against initial density $\rho(z_N)\,dz$ thus passes to the exit time. A nonnegative smooth majorant of a compact set gives local finiteness. Finally,
+\[
+ \int\phi\,d\nu=\int\rho\phi+\tfrac12\int (G\rho)\Delta\phi
+ =\int\mathbb E_z g((B_{\tau_D})_N)\Delta\phi(z)\,dz=\int U\Delta\phi .
+\]
+Here $g(t)=b-t$ on the exit plane and below, and an affine summand integrates to zero against $\Delta\phi$. These identities couple the fluxes of nested half-space perturbations from the same Lebesgue entrance measure. The Lean theorem
+\begin{center}
+\lean{harmonicMeasure\_null\_iff\_planar\_entrance}
+\end{center}
+proves the null-set equivalence for these half-space models. The module \lean{Harmonic.PlanarFlux} proves the distributional identity itself, with compactly supported $C^3$ test functions, and local finiteness of the entrance measure.
+
+For the product $D\times\R$, the planar entrance flux is exactly $\nu_D\otimes\mathcal L^1$. Conditional on the old-coordinate path, the transverse exit coordinate is the initial transverse coordinate plus an independent Gaussian increment. Integrating the initial coordinate over the line absorbs the increment by translation invariance, including time-zero exits, and Tonelli gives the identity on nonnegative Borel tests.
+
+The same normalization gives a continuity criterion. Suppose $D_j,D$ obey the half-space and lower-height bounds above and their lower perturbations project into a common compact horizontal set. Assume that compact subsets of $D$ eventually lie in $D_j$ and compact subsets of $\operatorname{int}(D^c)$ eventually lie in $\operatorname{int}(D_j^c)$. Assume $D$ has an exterior corkscrew at every boundary point at all sufficiently small scales, with a fixed positive aperture. Then $\nu_{D_j}\to\nu_D$ vaguely. Indeed Brownian motion at any boundary point almost surely visits $\operatorname{int}(D^c)$ at arbitrarily small positive times. At time $r^2$ the exterior ball in $B(x,r)$ has probability bounded below independently of $r$ by the scaled Gaussian density. The event of visits at arbitrarily small times has positive probability and belongs to the Brownian germ sigma-algebra, so it has probability one. From a fixed initial point, compactness of the path on every interval strictly before exit bounds the limit inferior of the exit times for $D_j$ below by the exit time for $D$. The strong Markov property and immediate visits to the open complement bound the limit superior above by the same time. For exterior initial points this upper bound follows directly, by immediate visits at a boundary point or by eventual time-zero exits at an open exterior point. Thus the exit locations converge almost surely. In the planar entrance formula the starting coordinates outside a fixed compact set have common time-zero exits. For each compactly supported continuous test, dominated convergence over a fixed bounded set now proves the criterion.
+
+\subsection{Uniform small lists and a moving mesh}
+Let $\mu$ be a finite measure on a second-countable metric space with almost-everywhere exact dimension $d$, and let $r_j\to0$ through positive values. Choose $0\le h<d$. For each measurable cell of diameter less than $r_j$, every point $x$ in the cell sees its whole mass in $B(x,r_j)$. Discard points for which $\mu(B(x,r_j))>r_j^h$. Their measure tends to zero by almost-everywhere exact dimension and dominated convergence. The mass of the remaining points in any list of at most $k_j$ cells is at most $k_jr_j^h$. Thus $k_jr_j^h\to0$ gives uniform smallness for all such lists. Any finite measure $\nu\ll\mu$ inherits this conclusion by uniform absolute continuity. This last assertion also holds when the dominating measure is infinite: from a sequence $E_j$ of mass tending to zero choose a subsequence with summable $\mu$-masses; its limsup is $\mu$-null, hence $\nu$-null, and finiteness of $\nu$ implies the subsequence cannot have all its masses bounded below. Applied on a bounded transverse strip of the genuine cylinder, the joint Gaussian exit law and exact-dimensional product give the preceding result for every $h<d+1$.
+
+There is also a moving-mesh comparison for nested domains. Write $\omega_D^p$ and $\omega_U^p$ for ordinary finite-pole Brownian exit measures in $\mathbb R^n$. Let $p\in D\subset U$ be open with almost surely finite exit from $U$ at all poles, let $B$ be a measurable root neighborhood containing $U\setminus D$, and choose a measurable seam $E$ with $\omega_D^p(E)\le\delta$. Fix $a>0$. The constants $L>1$ and $0<q<1$ below depend solely on $n$ and $a$. For each $x\in(\partial D\cap B\cap U)\setminus E$ and each $0\le i<K$, require
+\[
+   |z_i-x|\le rL^i,\qquad B(z_i,arL^i)\subset U^c .
+\]
+At each shell, Brownian scaling, uniformly positive Gaussian endpoint mass in the exterior ball and a uniform maximal-displacement estimate give an exit probability bounded below before the next shell is crossed. Iteration of the true first-exit Markov law gives $\omega_U^x(\overline B(x,rL^K)^c)\le q^K$. If $x\notin U$, the continuation measure is $\delta_x$. Suppose $rL^K\le s$ and $\overline B(x,s)\subset B$ for $x\in B\setminus E$. The latter assumption can be relaxed to $\omega_D^p$-almost every such $x$ directly in the integral argument. If all lists of at most $3^n k$ grid cells of width $s$ have old mass at most $m$ inside $B$, every list $S$ of at most $k$ cells satisfies
+\[
+ \omega_U^p(B\cap S)\le m+\delta+q^K,\qquad
+ \omega_D^p(B)\le \omega_U^p(B)+\delta+q^K .
+\]
+Indeed the strong Markov property integrates the continuation at the old exit. Its typical displacement is at most $s$, placing the old exit in one of the $3^n$ neighboring cells for each new cell. Points outside the root cannot enter from the old frontier because $U\setminus D\subset B$. The clearance assumption retains the typical old exits in $B$, proving the second inequality.
+
+For the outward normalized flux the same integral argument uses the common planar entrance measure instead of a finite pole. A root containing the fixed-radius neighborhoods of the plane points in an interior base subcube has mass bounded below uniformly for sufficiently shallow modifications. For a starting point $(x,0)$ each radius $r\ge4H$ gives an exterior ball of radius $r/4$ centered directly below the start at depth $r/2$, since $D\subset\{t>-H\}$. A fixed number of shells fit inside the protected radius when $H$ is small enough. The chance of exiting within that radius is at least $1-q$, or one for a time-zero exit. Integrating over the subcube proves the positive lower bound.
+
+With the G26 ratio $s_m/r_m=8^{\lfloor\sqrt m\rfloor}$, take $N\ge1$ large enough that $L\le 8^N$ and $K_m=\lfloor\lfloor\sqrt m\rfloor/N\rfloor$. Then $K_m\to\infty$ and $r_mL^{K_m}\le s_m$. If the old root mass is uniformly at least $c>0$, the new mass is at least $c/2$ eventually whenever $\delta_m\to0$. If also the old list bounds tend to zero, the new normalized list bounds vanish. The remaining use of this theorem in G26 requires the exterior balls, seam estimates, nestedness and old-law concentration for the specific truncated and repeated blocks. The finite-exit hypothesis holds also for unbounded G26 precursors above a fixed coordinate level.
+
+\section{Conditional laws on nested supports}\label{sec:address}
+
+We use the linear boundary Harnack principle and the corkscrew estimate for the distributional Laplacian of a positive harmonic function with continuous zero boundary values \cite{JK,LNV}. In an NTA domain, on a ball about a boundary point, the second estimate compares the flux of the ball of radius $r$ to $r^{N-2}$ times the function at an interior corkscrew of scale $r$. The estimates require the function and NTA conditions on a fixed enlargement of the ball. Interior Harnack between consecutive corkscrews then gives doubling for the flux. We apply the estimates to positive profiles defined on the whole domains, so the enlarged balls may be chosen at every tested scale.
+
+\begin{lemma}[Decay near affine edges]\label{lem:edge}
+Suppose $\mu$ is a doubling boundary measure of full support and that two opposite phases have uniform corkscrews. For an affine codimension-two plane $\Pi$ and a boundary ball $B(x,R)$,
+\[
+ \mu\{z\in B(x,R):\operatorname{dist}(z,\Pi)<uR\}
+ \le C u^\gamma\mu(B(x,2R)), \qquad 0<u<1,
+\]
+with constants independent of $\Pi,x,R$.
+\end{lemma}
+\begin{proof}
+At scale $r$, take opposite phase balls of radius $cr$ in $B(z,r/2)$ about a boundary center $z$. In the two-dimensional normal space of $\Pi$, choose a unit vector perpendicular to the projected difference of the two ball centers. Their signed components in that direction, measured from $\Pi$, agree. Displace both centers by $cr/2$ in the same sign of this vector so that the magnitude of the common component increases. The segment between the shifted centers crosses the boundary in $B(z,r/2)$ and has distance at least $cr/2$ from $\Pi$. A boundary ball of radius $cr/8$ at the crossing avoids the tube of width $cr/4$. It has at least a fixed fraction of $\mu(B(z,r))$ by doubling. Constants may be decreased so the ball lies within $B(z,r/2)$.
+
+Set $T_v=\{\operatorname{dist}(\cdot,\Pi)<v\}$ and $\theta=c/8$. Choose a maximal $r$-separated family in $\partial D\cap T_{\theta r}\cap B(x,R')$. Its $r$-balls cover the thin tube there, and the holes just constructed lie in disjoint $r/2$-balls, in $T_{2r}\cap B(x,R'+r)$ and outside $T_{\theta r}$. Summing the hole masses gives
+\[
+ \mu(T_{\theta r}\cap B(x,R'))\le\kappa\,\mu(T_{2r}\cap B(x,R'+r)),
+ \qquad \kappa<1 .
+\]
+Iterate from width $uR$ up to a fixed fraction of $R$, replacing each width $v$ by $2v/\theta$ and increasing the ball radius by $v/\theta$. Stop before $v/\theta$ exceeds a fixed small fraction of $R$. The increments form a geometric sum bounded by $R$, and the number of steps is at least $\log(1/u)/\log(2/\theta)-O(1)$. This gives the asserted power.
+\end{proof}
+
+\subsection{The terminal scale in the long block}
+
+Assign each frozen edge to the activated old chart that supplied it, including site rims in the chart at that site. The marking convention keeps only cuts from activated charts, the product junctions, tip cuts, root walls and the finite witness. An unused old terminal grid creates no cut. Let the old chart side be $8^{-b}$, $0\le b\le m$. Within one unscaled chart there are finitely many edge types, each in an affine codimension-two plane, and the count is bounded by that of the fixed predecessor prototype. Assume the charts of each physical side have disjoint supports and a common support aperture.
+
+\begin{proposition}[Terminal side tail]\label{prop:terminal-tail}
+Use maximal $8$-adic terminal cubes in the marked flat faces, with maximum side $r_m=l8^{-m}$ and clearance at least $A$ times the side from their cuts and root walls. Suppose the terminal supports obey the flatness and thinness conditions of the two-phase construction, with common two-sided constants, and the root mass is comparable to the flux of a fixed enclosing ball. At fixed $L,W$ and predecessor, the frozen and repeated normalized fluxes have a common bound
+\[
+       \lambda\{\ell_i<r_m8^{-j}\}\le C8^{-\gamma j}
+       \qquad (j\ge0)
+\]
+with $C,\gamma>0$ independent of $m,j$.
+\end{proposition}
+\begin{proof}
+Put $s=r_m8^{-j}$. The immediate $8$-adic parent of any cube of side less than $s$ respects the maximum side. Assign the terminal cube to a maximal relatively open region of the frozen frontier on which the two phases agree with an oriented affine half-space. A relative frontier point of that region within the observation window has no affine half-space germ. Indeed, such a germ would have to agree with the existing oriented half-space where their windows meet and would extend the region. The failed parent test puts each point in the closed short support within $Cs$ of such a genuine nonflat point or the physical basal rim. This estimate uses the aperture's height and wall bounds, with a constant fixed before the cutoff depth. The rim, fixed cell edges, and collar witness give finitely many affine cuts at the coarsest recording scale.
+
+On each affine cap piece use bands $8^{-a-1}<p\le 8^{-a}$, $a\ge0$. An edge supplied by a chart of side $8^{-b}$ has effective scale $t_k=l8^{-k}$, $k=a+b$. Divide the $y$-band into segments of lengths comparable to $t_k$, since the band width is $(7/8)Wl8^{-a}\ge(7/8)Wt_k$. Record each swept chart over one segment in a ball of radius $Ct_k$, using its center at the segment midpoint. Its slice diameter is $O(t_k)$ and the center moves by at most $C/W$ times the transverse displacement. A swept edge lies in one affine codimension-two plane: the two independent affine edge equations have their right-hand sides multiplied by the affine function $p(y)$ and remain independent in the old coordinates. In the product region use $a=0$ and the same segmentation.
+
+At fixed $k$ the enlarged recording balls have bounded overlap. Within each band there is one value of $b=k-a$. In each segment, the fixed-side chart centers have bounded packing because their supports contain disjoint balls of radius comparable to $t_k$, including in different microcells. Different band segments all have transverse length bounded below by a constant times $t_k$. A test ball of radius $Ct_k$ therefore meets only boundedly many of them. This proves the overlap bound.
+
+If a cut has $t_k<l8^{-m-j/2}$, then $a>j/2$ since $b\le m$. Such cuts lie within $Cl8^{-j/2}$ of the cap-tip plane $\{y=y_{\rm tip},t=0\}$, and their $Cs$ neighborhoods obey the same bound with a larger constant. In the centered root the last coordinate is vertical. The cut and its tube are carried under the same orthogonal exchange of coordinates as the physical phase. Lemma~\ref{lem:edge} applies to the transported affine cut. At each other scale $k\le m+j/2$, use the same lemma in the recording balls enlarged by a fixed factor. Each nonempty contributing ball can be recentered at a boundary point within its enlargement. Doubling and bounded overlap give a total at scale $k$ of at most $C(s/t_k)^\gamma$ times the enclosing ball mass. The sum over $k\le m+j/2$ is $O(8^{-\gamma j/2})$ times that mass.
+
+At a junction $p=1$, the component of the swept face normal in the $y$-direction is $O(1/W)$. Its intrinsic clearance from the marked junction cut therefore bounds the transverse clearance below by a fixed fraction of that distance. The same estimate holds on the product side. In particular, if a descendant meets the strip of width $\theta r$ about the junction, the site clearance and displacement give $\ell_i=O(\theta r/A)$ for fixed sufficiently large $A$. Use clearance to the cut in the affine continuation of each marked face to include sites at the lateral edge of a face. This only inserts the same junction in the list of cuts. A final boundary center in the thin strip is thus within $O(\theta r)$ of a frozen point. Move that point into a narrower slice of the cap at distance comparable to $r$ from the cut. For a point outside the scaled footprints this move keeps it outside, with the old coordinates fixed. For a point of the frozen shape, the same homothetic branch carries its boundary position at a cost $O(r/W)$ in the old coordinates. Take $r$ below a fixed fraction of the ramp and middle widths and the move length a small fixed fraction of $r$. The frozen point reached after the move lies in the ball of radius $r/3$ about the original center and has transverse distance comparable to $r$ from the junction. Its terminal site, if any, has side $O(r/A)$. There is a final boundary point within $O(r/A)$ by moving along the site's normal between the two unchanged phases. For large $A$ and small $\theta$, this yields a boundary ball in the original radius-$r/2$ ball outside the strip of width $\theta r$. The doubling iteration in Lemma~\ref{lem:edge} applies to these holes as well. The frozen law uses the same argument before the terminal insertion.
+
+The exceptional flat-face seams are countable unions of affine codimension-two sets, null by Lemma~\ref{lem:edge}. Combining the tube estimates and dividing by the comparable root mass proves the bound.
+\end{proof}
+
+\begin{proposition}[Quantitative comparison at every entry]\label{prop:all-entry}
+Let $P=\{(x,t):x\in Q,\ |t|<b\,\operatorname{dist}(x,\partial Q)\}$ be the open double pyramid over a unit cube. Suppose $D$ and $U$ have common uniform two-sided NTA constants and agree inside $P$. Their common root $\Sigma$ is the part of the boundary in $P$. Suppose it contains a boundary point above a base point of wall distance at least $c_0>0$, and that every point of $\Sigma$ satisfies the thinner aperture $|t|\le b'\operatorname{dist}(x,\partial Q)$ for $0\le b'<b$. Normalize each positive profile's flux on $\Sigma$ to probability measures $\lambda_D,\lambda_U$. Then for some $0<a<1$ and $C<\infty$,
+\[
+       \lambda_D(E)\le C\lambda_U(E)^a,\qquad
+       \lambda_U(E)\le C\lambda_D(E)^a
+       \quad(E\subseteq\Sigma\text{ Borel}).
+\]
+Constants depend only on the geometric constants, $N,b,b',c_0$. In a repeated root satisfying these hypotheses at each normalized descendant, the same bounds compare each finite word's normalized future law to the root law.
+\end{proposition}
+\begin{proof}
+The aperture difference bounds the distance of a point of $\Sigma$ to $P^c$ below by a fixed multiple of its base wall distance. This follows by taking the minimum of the distances to the planes of the finitely many pyramid facets. At the point of wall distance at least $c_0$, choose a boundary ball of fixed radius inside $P$ and a common corkscrew at its scale. The corkscrew estimate and doubling compare the flux of all $\Sigma$ to the profile at this corkscrew, from below using the small ball and from above using a ball of fixed larger radius containing $\Sigma$. Divide each profile by its $\Sigma$-flux.
+
+For base wall distance at least $\delta$, a boundary ball of radius $c\delta$ and its fixed enlargement are inside $P$. An interior corkscrew in that ball is common to the two domains. A dyadic ladder of corkscrews at the same boundary point up to a fixed scale, followed by a chain to the first corkscrew, has $O(1+\log(1/\delta))$ balls. The Harnack-chain test applies at each doubling of scale since separations are bounded multiples of the smaller clearance. Harnack then bounds each normalized profile at the small corkscrew from above by $C\delta^{-A}$ and from below by $C^{-1}\delta^A$. Linear boundary Harnack bounds their ratio on a smaller boundary ball by $C'\delta^{-2A}$ in either direction.
+
+The same inequality holds for the two fluxes on the smaller ball. Indeed if $v\le Ju$ there, the continuous zero extension of the nonnegative harmonic function $Ju-v$ on the common fluid is subharmonic. At fluid and exterior interior points this follows locally from harmonicity or constancy, and at a boundary point it follows from the sub-mean inequality with value zero. Its Laplacian is a positive measure, giving $\Delta v\le J\Delta u$. A countable cover of the retained region and disjointization transfer this bound to all its Borel subsets.
+
+For the remaining strip of width $\delta$, the aperture places it within $C\delta$ of the union of the affine spans of the base faces in $t=0$. These spans have codimension two. Lemma~\ref{lem:edge} on a fixed enclosing ball, and doubling against the central ball, bound its mass under each probability by $C\delta^\gamma$. Thus, in both directions, we have an inequality of the form $C(\delta^{-2A}\lambda_U(E)+\delta^\gamma)$. Optimize at $\delta=\lambda_U(E)^{1/(2A+\gamma)}$ for small positive masses. Larger masses are handled by increasing $C$, and zero masses by sending $\delta$ to zero.
+
+In a repeated root, pull the domain and profile back by the similarity of a word's support. The inflated domain agrees with the reference inside $P$ and has the same NTA constants. The scaling factor in the distributional flux cancels upon normalization. Identification by the identical future coding gives the comparison on address events with constants independent of the word.
+\end{proof}
+
+\begin{theorem}[Stationary law and dimension]\label{thm:stationary}
+Assume the repeated root of Proposition~\ref{prop:all-entry} has open, disjoint sibling supports contained in the parent, with similarity ratios $\ell_i\le q<1$ on a countable alphabet. Assume these supports cover the root boundary up to a Borel set of root-flux measure zero, and that each normalized descendant is exactly a copy of the root boundary inside its support. Suppose the first-letter side under the normalized root law obeys $\lambda\{\ell_i<u\}\le C u^\beta$, and that at most $C'u^{-p}$ letters have side at least $u$. Then the root address law is equivalent to an ergodic stationary probability $\pi$. Its geometric flux is exact-dimensional of dimension $h/\chi$, where $h$ is the stationary entropy rate and $\chi=\mathbb E_\pi[-\log\ell_i]$. The conditional future given any finite word of positive stationary mass has uniform two-way power comparison with the reference law.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:all-entry} makes the image of the omitted set null in every descendant of positive mass. Countably many such sets and the zero-mass descendants can be discarded, giving a unique nested address almost everywhere. The diameter of a cylinder is bounded by a constant times its side, so the coding determines its boundary point. Write $\lambda_w$ for the future given a finite word $w$ of positive mass for the root law $\lambda$ on addresses, and $\sigma$ for deletion of the first letter. Each $\sigma^j_*\lambda$ is a mixture of the $\lambda_w$ for words of length $j$. Each marginal of every such mixture, and of their Ces\`aro averages, therefore has a common power tail by Proposition~\ref{prop:all-entry}. Tightness follows by choosing a finite set for each coordinate with an excluded probability bounded by a prescribed summable sequence. The product of those finite sets is compact. Any weak limit $\pi$ of the Ces\`aro averages is stationary, since deletion is continuous and shifts the average by two endpoint terms divided by the averaging length.
+
+Both comparison inequalities pass to the mixtures: the upper bound is immediate, and the reverse uses concavity of $x^a$ in the mixture. They then pass to the weak limit on finite-coordinate events, whose indicators are bounded and continuous. Approximation by that algebra in the sum of the two measures extends the bounds to all Borel events. Conditioning a shifted law on a finite initial word $u$ gives a mixture of $\lambda_{wu}$. The same comparison passes to the conditioned Ces\`aro averages and to $\pi$ for each $u$ with $\pi([u])>0$. Indeed the condition and a finite-coordinate test of the future have a bounded continuous product indicator. For an invariant event $E$ with $\pi(E)>0$ we have $\lambda(E)>0$. The reverse bound gives a positive lower bound on the conditional probability of $E$ under $\pi$ given any finite initial word, using invariance to write $E$ as an event in that word's future. Martingale convergence implies $\pi(E)=1$. This proves ergodicity. Any equivalent stationary law agrees with $\pi$, by integrating the ergodic limits of bounded cylinder indicators.
+
+Under $\pi$, the logarithmic side has an exponential tail by power comparison. In the bin $j\le-\log\ell_i<j+1$ there are at most $C'e^{p(j+1)}$ letters. Decompose the one-letter entropy as entropy of the bin plus mean conditional entropy in a bin. Both are finite by the exponential bin tail and the logarithm of this count. Also $0<-\log q\le\chi<\infty$. The ergodic theorem and the Shannon--McMillan--Breiman theorem give the limits of negative log side and negative log cylinder mass divided by generation $k$, respectively $\chi$ and $h$, under $\pi$. The ratio of $\lambda$ and $\pi$ cylinder masses tends to a finite positive value almost surely by martingale differentiation of their Radon--Nikodym derivative. The same two rates hold for the flux.
+
+For any $\eps>0$, under $\lambda$ the probability that the point lies within base distance $e^{-\eps k}$ times the generation-$k$ side of a wall of its current support is $O(e^{-\gamma\eps k})$. This uses the normalized strip bound from the proof of Proposition~\ref{prop:all-entry} in every support and sums over the level. By Borel--Cantelli, eventually the ball centered at the point with radius $c e^{-\eps k}$ times that side lies in its cylinder support. The cylinder lies in the ball with radius $C$ times that side. The logarithms of the two radii divided by $k$ tend to $-(\chi+\eps)$ and $-\chi$. Each radius sequence is decreasing to zero and consecutive logarithms have ratio tending to one. Monotonicity of ball mass interpolates the resulting bounds to every radius, giving lower local dimension at least $h/(\chi+\eps)$ and upper local dimension at most $h/\chi$. Send $\eps\downarrow0$ through a countable sequence.
+\end{proof}
+
+\paragraph{Uniform entropy defect.}
+Under the uniform hypotheses above, comparison of stationary futures with $\lambda$ and of $\lambda$ with $\pi$ gives $\pi_u(E)\le K\pi(E)^\alpha$ for all finite positive words, with $0<\alpha<1$. For the density $f=d\pi_u/d\pi$, on $\{f>T\}$ one has $T\pi(f>T)\le \pi_u(f>T)$, and hence
+\[
+     \pi_u(f>T)\le K^{1/(1-\alpha)}T^{-\alpha/(1-\alpha)} .
+\]
+Integrating at $T=e^v$ for $v\ge0$ bounds the relative entropy by one constant $C_0$. The same bound applies to the restriction to any finite future block. Conditional on the initial block, this bounds the mutual information of two consecutive blocks. With stationary block entropies $H_k$, we obtain
+\[
+ H_k+H_l-C_0\le H_{k+l}\le H_k+H_l,\qquad
+     (H_k-C_0)/k\le h\le H_k/k.
+\]
+The latter follows by iteration on multiples of $k$ and the entropy-rate limit. This is the uniform defect used for continuity of $h$ when the finite block entropies vary continuously.
+
+\section{Gain from a long block}\label{sec:gain}
+
+Fix a predecessor with exact root dimension $n-1+e$ and the capped construction satisfying the geometric and chart hypotheses above, now in ambient dimension $N=n+1$. Normalize flux on the active support. The frozen root is $F_m$, the repeated root is $A_m$, and the limiting product faces in the middle strip have dimension $D=n+e$. The frozen and repeated root masses have a fixed positive lower bound from the planar entrance argument. Their enclosing ball masses are uniformly bounded by testing the distributional Laplacian with a fixed nonnegative cutoff equal to one there and using $0\le U(z)\le(z_N+H)_+$. We use $H$ uniformly bounded. Their normalized fluxes are doubling on the local balls, with the geometry constants of the comparison test.
+
+\begin{proposition}[Transfer of the old excess]\label{prop:gain}
+Assume the side, aperture and marking hypotheses of Proposition~\ref{prop:terminal-tail}, and that the frozen product middle and its outer collar are placed as in the capped microcell construction. Then for every $\eta>0$ the collar, $L$ and $m$ can be chosen in that order, after $W$, so that the excess of the repeated root is at least $e-\eta$.
+\end{proposition}
+\begin{proof}
+Choose a small fixed outer collar and a relative lateral strip width $\delta>0$. On the retained middle of each cell use only points with distance at least $\delta l$ from the cell walls and from the product junctions. The discarded outer part lies in the union of finitely many tubes about the intersections of the root walls with the initial plane, with width $O(\text{collar width}+Wl)$. Its lower height is $O(l)$, and the witness is placed there. The discarded lateral microcell part is within $C\delta l$ of the affine intersections of cell walls with $t=0$, because of the fixed-slice wall aperture. Use recording balls of radius $Cl$ along each lateral wall, with bounded overlap from the regular microcell lattice and a transverse subdivision at scale $l$. Lemma~\ref{lem:edge} gives a mass $O(\delta^\gamma)$ after summing. The two transverse strips near the middle junctions are already within the outer tubes. Thus the discarded normalized mass can be made as small as desired by the collar and $\delta$, then large $L$, uniformly in the old cutoff depth. The constants here and in Proposition~\ref{prop:all-entry} are uniform in this choice regime, since $W$ is fixed by the predecessor and the threshold on $L$ makes the collar witness and reset apertures satisfy the same phase test.
+
+On the retained middle, finitely many common boundary balls of radius comparable to $\delta l$ compare its frozen flux to the isolated scaled product cutoff flux. Both positive profiles are of unit slope at infinity, so between the heights $t$ and $t+H$ above the plane. A chain of bounded length, with constants depending on the fixed retained width and $L$, connects each common corkscrew to a higher point in each domain. The Harnack and local flux comparison argument of Proposition~\ref{prop:all-entry} bounds the frozen flux on the retained part by a fixed multiple of the sum of the corresponding product fluxes, independent of $m$.
+
+Couple the old cutoff to the old limit from the same plane entrance paths. The change after stopping at side $8^{-m}$ is confined to the omitted supports and lies within $O(8^{-m})$ of the new boundary. A short normal segment in the first omitted site finds a final boundary point within this distance. The same property for $F_m\subset A_m$ holds at scale $r_m=l8^{-m}$. A point of the old frontier now in the larger domain has an exterior ball at each shell with radius a fixed multiple of that shell's size, starting at a fixed multiple of the initial change. This follows by choosing a nearby new boundary center and using its exterior corkscrew. Thus each continuation has displacement $O(s_m)$ except with probability $o(1)$, for $s_m=r_m8^{\lfloor\sqrt m\rfloor}$, uniformly on the relevant old frontier. A fixed constant multiple in the coarse width changes only the fixed number of neighboring cells in the grid estimate.
+
+For the isolated products, couple their old-coordinate Brownian paths as above, using also one common transverse Brownian path and the initial transverse coordinate $y_0$. At the two stopping times its absolute displacement depends on the transverse increments and the old-coordinate paths, independent of $y_0$. These product pairs also satisfy the shell estimate directly, since the exterior corkscrews lift into the product. On the event of displacement beyond the coarse width, integrate the requirement that the cutoff exit lies in the bounded retained transverse strip with respect to $y_0$. Translation invariance gives exactly the strip length. Only base starting points in the old perturbed footprint can contribute a nonzero displacement. Multiplying its finite area by the strip length and the $o(1)$ probability gives an $o(1)$ flux error. On the complementary event the limiting product exit lies in a fixed slightly enlarged transverse strip and a fixed number of neighbors of each cutoff grid cell. The limiting flux there is the exact-dimensional old root flux times Lebesgue measure, plus the flat portion outside its active root. The latter may be avoided on the retained part: both the lateral strip and the displacement bound keep the limiting exit over the old active footprint. The thin aperture places its boundary over the interior of that footprint in the active support.
+
+Take $k_m=\lfloor s_m^{-(D-\delta')}\rfloor$ for $0<\delta'<e$. Uniform small-list concentration on the fixed true product mixture, the product shell coupling, and local flux comparison show that any $C k_m$ coarse cells in the retained frozen region carry mass $o(1)$ for each fixed $C$. For the coupling $F_m\subset A_m$, start with the frozen flux and continue at the frozen exit. Outside the root there is no change. Within it the mass of displacements larger than the coarse width is $o(1)$ by the uniform shell estimate and bounded root mass. Treat the discarded frozen region by its arbitrarily small total mass; the retained points stay inside the root on small displacements. This gives an arbitrarily small list bound for normalized repeated flux by first fixing the discarded widths and $L$, then increasing $m$.
+
+Every terminal piece has diameter $O(r_m)$ and hence meets at most a fixed number of coarse cells. Proposition~\ref{prop:all-entry} and the stationary comparison in Theorem~\ref{thm:stationary} make the same $k_m$-letter mass arbitrarily small for every conditioned future. Proposition~\ref{prop:entropy} now yields $h\ge(1-\eps)\log k_m$. The terminal tail in Proposition~\ref{prop:terminal-tail} passes by power comparison to the stationary law, giving $\chi\le m\log 8+\log L+O(1)$. The geometric root dimension is $h/\chi$. At fixed widths and $L$, $\log k_m/(m\log 8+\log L)\to D-\delta'$. Choosing small enough $\delta',\eps$ and then large enough $m$ gives root dimension at least $n+e-\eta$. The only boundary outside the active support lies in the plane and has dimension at most $n$.
+\end{proof}
+
+\section{Continuous attenuation}\label{sec:attenuation}
+
+Fix one capped prototype and its terminal rule from the gain construction. At parameter $x\in[0,1]$ place a copy scaled by $x$ in the concentric cube $xQ$, extend the frozen phase by the half-space, and use the original terminal charts and sites scaled in that central cube. Divide the flat frame into the two-width boxes and then into the raw cubes described above. In each raw cube use a fixed relative Whitney tiling in flat coordinates, capped so that the terminal sites in the whole root have side at most a fixed $q<1$. All supports in the frame stay inside the corresponding raw cubes and have clearance to the global root walls by the relative Whitney rule. The fixed-slice proof with one footprint gives the frozen two-sided constants uniformly in $x$. Its outer aperture is bounded by that of the full prototype, since a wall distance in the smaller concentric cube is at most the distance in the root. The reset proof gives the same uniform geometry for the repeated root at these parameters.
+
+Here are the estimates needed for the changing countable alphabet. For the mass estimate group each full grid box with the cube emitted in its own call. This single call contributes no further positive boxes, so only geometrically partial boxes continue in the residual estimate. The residual boxes have a common shorter side $0<r<s$ if the parent has distinct side widths and the grid is inexact. Pair each residual box with the full cube of side $s$ described above. The projected boundary over the full cube contains a comparable boundary ball, using a point over its center and the thin support aperture. The partners fit in a fixed enlargement of the ball. Each partner falls in a strip of width $O(r)$ at height $O(r)$, with the height bound coming from the reset supports inside its eventual raw cubes. Those strips lie in a fixed number of tubes about affine codimension-two planes. Doubling and the bounded number of partners show that the total residual mass is at most $\kappa<1$ times its parent mass. Lemma~\ref{lem:edge} also bounds it by $C(r/s)^\gamma$ times the parent mass. Seams have zero flux by the edge lemma, since the modifications in each raw cube stop at its projection walls, so the full and residual masses sum to the parent mass up to those seams.
+
+Choose $\beta>0$ with $\min(\kappa,Cz^\gamma)\le z^\beta$ for $0<z<1$. Such a choice follows by using $Cz^\gamma\le z^{\gamma/2}$ at small $z$ and decreasing $\beta$ on the remaining interval until $\kappa\le z^\beta$. Weight a rectangle's mass by its minimum side raised to the power $-\beta$. The sum of weights of residual calls never exceeds the parent weight. Stopping at first minimum side at most $u$ bounds that stopped mass by $(u/s_0)^\beta$ times the initial box mass when its minimum side is $s_0>u$. An initial box of short side $s_0$ has mass $O(s_0^\gamma)$ by the same affine tube estimate. Splitting initial boxes at $\sqrt u$ gives a uniform power bound for the mass of raw cubes of side at most $u$. Infinite residual branches have zero mass by the factor $\kappa$ at every call. For the Whitney refinements, split raw cubes at $\sqrt u$ and apply the relative affine-edge bound in each larger cube to the sites of side at most $u$. The enclosing ball of each cube is controlled by its interior boundary ball through doubling, so these bounds sum in terms of the raw cube masses. In the central cube use the fixed prototype's relative terminal tail and its total mass bound by a power of $x$, again splitting at $\sqrt u$. The result is a uniform power bound on the normalized root mass of sites of side at most $u$. The fixed prototype's finite polyhedral area, scaling and disjointness of the frame cubes give a uniform bound $C u^{-(N-1)}$ on the number of sites of side at least $u$.
+
+For each $u>0$, only a finite set of call labels can emit a cube of side at least $u$ anywhere in the parameter interval. Every ancestor then has pitch at least $u$. In passing to a nonzero child index the sum of side lengths decreases by at least the old pitch, and every coordinate index of a positive child is at most $1/u$. This bounds the depth and the indices. The fixed relative Whitney refinements and central prototype contribute only finitely many further site labels of side at least $u$. The cube's call label is fixed even when the residual box becomes full. Its refined sites always use the same relative coordinates, so positions, sides and, at positive side, the similarity maps are continuous. A new positive box born with a zero width has emitted side tending to zero. These properties persist under finite compositions of site similarities.
+
+If words of depth greater than $k$ and words of physical side below $u$ are discarded, the change from the truncated closed fluid is $O(q^k+u)$ by the uniform aperture and the displacement sum in the reset proof. For any limit parameter choose $u$ off the countable set of positive physical sides in its finite depths. The truncated positive sites then match the same finite set of labels nearby and converge in position and scale. Exterior compact subsets at the limit parameter eventually stay exterior. Interior compact subsets eventually stay interior since at a fixed parameter they are covered by finitely many open activated copies, and each positive-size copy persists under small changes of its coordinates. The planar entrance criterion gives flux convergence. At a fixed positive word, its support wall meets the limiting boundary only on its base edges, a flux-null set by the thinner aperture and Lemma~\ref{lem:edge}. The wall moves continuously, so vague convergence gives convergence of the mass of its cylinder. For a disappearing word, at least one fixed letter in it has relative side tending to zero. Its mass tends to zero by the uniform first-letter tail and the conditional comparison at each entry. These arguments give continuity of root mass and all finite cylinder probabilities, including at the endpoints.
+
+The uniform side tail, the bound on the common finite sets of large labels and the comparison of stationary and root laws imply tightness of the stationary laws as $x$ varies. For any parameter sequence converging to $x$, every weak limit is stationary. The comparison inequalities with the continuous root law pass to the limit first on finite-coordinate sets and then on Borel sets. By uniqueness from Theorem~\ref{thm:stationary} the limit is the stationary law at $x$. For a finite block its entropy is continuous. Indeed the mass outside a finite set of large letters is small on each coordinate. The entropy there is small uniformly by grouping letters in logarithmic side bins, using the exponential bin tail and the logarithm of the uniform bin count. For a block of fixed length, the same estimate follows by grouping by the vector of coordinate bins. The tail of the maximum bin index is exponentially small, the number of possible bin vectors with maximum $j$ is polynomial in $j$, and the logarithm of the count of words with that maximum is $O(j)$ for the fixed block length. The integrable logarithmic tails also give continuity of $\chi$. The uniform entropy defect proves continuity of $h$, and $\chi\ge-\log q>0$ gives continuity of the root dimension $h/\chi$. At $x=0$ every prototype is planar; at $x=1$ the frame vanishes and the unattenuated rule is recovered. Thus the excess of the whole outward reference, the maximum of zero and $h/\chi-(N-1)$, gives the continuous profile required by forward selection.
+
+\section{The inherited sector}
+For an old open set $G$ containing $H=\{t>0\}$ let $K=\overline{G\setminus H}$ be compact. Choose $R>2(1+\sup_K|x_1|)$ and use
+\[
+ r=\sqrt{(x_1+R)^2+y^2},\qquad F(x_1,z,y)=(r-R,z)
+\]
+with $z$ the other old coordinates. With $c>0$ small set $S=\{|y|<c(x_1+R)\}$ and lift to $\widetilde H\cup(S\cap F^{-1}G)$. At $y=0$, sector membership forces $x_1+R>0$. On this ray $r-R=x_1$, while all old lower points have positive radius. The section is precisely $G$. In the lower portion the radius stays between $R/2$ and $3R/2$. A path in $G$ from a lower point to $H$ lifts at fixed angle up to the first entry into $H$, so the lifted domain is connected. Adding a remote calibrated root through the common upper half-space keeps this section. For bounding boxes $P_{n+1}=P_n\times(-L_n,L_n)$ choose the angle so that the old compact sweep has its old-coordinate projection inside $P_n$. The new root can be scaled to fit the same projection, and $L_n$ can enclose both perturbations. Intersecting with these boxes preserves the sections and adds only planar boundary faces.
+
+\begin{theorem}[Radial domination on an annulus]\label{thm:radial}
+Let $U$ be planar Brownian motion started at radius $r_0\in[a,b]$, with $0<a<b$, and $V$ independent standard Brownian motion in the remaining coordinates. Let $P$ be the law of $(|U|,V)$ on $[0,T]$, and $Q$ the law of ordinary Brownian motion in the meridional coordinates with matching starting point. For the path event $K_{a,b}=\{r_t\in[a,b]\text{ for every }t\le T\}$ and any Borel event $E$,
+\[
+ P(E\cap K_{a,b})\le\sqrt{b/a}\,\exp(7T/a^2)\,Q(E).
+\]
+\end{theorem}
+\begin{proof}
+Rotational invariance and independent Gaussian increments make the radius Markov. Integrating the planar Gaussian density in polar coordinates gives its scalar transition density
+\[
+ q_t(r,s)=\frac{s}{t}e^{-(r^2+s^2)/(2t)}I_0(rs/t),\qquad
+ I_0(z)=\pi^{-1}\int_0^\pi e^{z\cos\theta}\,d\theta.
+\]
+Divide by the one-dimensional Gaussian transition density $g_t(r,s)=(2\pi t)^{-1/2}e^{-(r-s)^2/(2t)}$. The ratio equals $\sqrt{s/r}\,J(z)$ with $z=rs/t$ and $J(z)=\sqrt{2\pi z}e^{-z}I_0(z)$. With $u=2\sqrt z\sin(\theta/2)$,
+\[
+ J(z)=\sqrt{2/\pi}\int_0^{2\sqrt z}
+ e^{-u^2/2}(1-u^2/(4z))^{-1/2}\,du.
+\]
+On $u\le\sqrt{2z}$ the Jacobian is bounded by $1+u^2/(4z)$, since $(1-x)^{-1/2}\le1+x$ for $0\le x\le1/2$. Extending the resulting Gaussian integral to the whole half-line gives $1+1/(4z)$ using its zeroth and second moments. On the remaining interval $e^{-u^2/2}\le e^{-z}$ and the integral of the Jacobian on the entire interval equals $\pi\sqrt z$. Thus the tail is at most $\sqrt{2\pi z}e^{-z}\le 6/z$ for $z\ge1$, since $\sqrt{2\pi z}\le3z$ and $e^z\ge z^2/2$. Consequently $J(z)\le e^{7/z}$.
+
+On a uniform dyadic mesh with spacing $t\le a^2$, impose $r_j\in[a,b]$ at all observations. The unchanged-coordinate Gaussian factors cancel. The product of ratios is at most
+\[
+ \prod_j \sqrt{r_{j+1}/r_j}\, e^{7t/a^2}
+ =\sqrt{r_T/r_0}\,e^{7T/a^2}.
+\]
+This bounds the two path measures on any fixed dyadic cylinder by refining the mesh to include its observation times and discarding paths that leave the annulus. Such cylinders form an algebra generating the Borel sets of continuous paths on the compact interval, since values on a dense set determine a continuous path and its uniform distance to another path. Finite-measure domination on that algebra extends to its generated sigma-algebra. This proves the result also for events describing a stopping time.
+\end{proof}
+
+The modules \lean{ABG5.RadialPath} and \lean{ABG5.RadialTransverse} give the same bound for the canonical Euclidean Wiener paths used in the sector lift, with the ratio $\sqrt{b/a}\exp(7T/a^2)$ on all Borel events of the path prefix. The transverse coordinates retain their independent Brownian law.
+
+For a lateral exit from the sector domain in the interior of an angular chart, choose rational times before and after exit so that the full unstopped Brownian path stays in a chart with $0<a\le r\le b$ between those times. Restrict to paths surviving until the earlier time. Conditional on this history, the projected increment path of duration $T$ equal to the difference of the two times has the radial law in Theorem~\ref{thm:radial}. In the common chart the projected path is in $G$ until it exits $G$ at the lateral exit. For an old harmonic-null Borel set $E$, take the path event that the meridional first exit from $G$ occurs before $T$ through $E$. It has ordinary Brownian probability zero from every interior pole by change of pole. Radial domination on the annulus therefore gives zero probability to the corresponding lateral exits. A countable family of charts, annuli and rational times covers all such exits. This direct Gaussian argument supplies the local absolute continuity used in the sector.
+
+Let $E$ be an old full Borel carrier of dimension less than $d$. On compact angular subcharts $F^{-1}(E)$ is a Lipschitz image of $(E\cap B)\times I$. In a cover of the bounded base by sets of diameter $u$, $I$ needs only $O(1/u)$ intervals of diameter $u$. If $\mathcal H^d(E)=0$ this gives $\mathcal H^{d+1}((E\cap B)\times I)=0$. A countable union and then $d\downarrow\Hd\omega_G$ give an inherited lateral dimension at most $1+\Hd\omega_G$. The caps, seams and the unaltered base plane have dimension at most $n$ in ambient dimension $n+1$. Local equivalence of the new active-root measure with that of its isolated model would therefore give the two gluing bounds from \S1.
+
+\paragraph{Local preservation of the active measure class.}
+Suppose connected open domains $D,U$ agree on an open neighborhood $W$ of a Borel set $A\subset\partial D\cap\partial U$, and exit is almost surely finite from every interior pole in both. The respective exit measures at interior poles agree on which subsets of $A$ have measure zero. To see this take a Borel $E\subset A$ null for $\omega_D^p$. Ordinary interior change of pole gives $\omega_D^z(E)=0$ for every $z\in D$, since exit probabilities are nonnegative harmonic functions there. Put $V=D\cap W=U\cap W$. For $z\in V$, an exit of $V$ through $E$ is an exit of $D$ there, so $\omega_V^z(E)=0$. A path exiting $U$ through $E$ spends a final interval up to exit inside $W$ by continuity. It survives to a rational time in that interval, at which its location lies in $V$, and its subsequent first exit from $V$ is in $E$. The Markov property at each such rational time rules out a positive probability. Interchanging $D,U$ gives the other direction. The module \lean{Harmonic.PoleComparison} proves interior change of pole and this common-window comparison for the actual Brownian laws. The quantitative comparison used for entropy is Proposition~\ref{prop:all-entry}.
+
+In the geometric placement above the old and active perturbations have compact disjoint neighborhoods below and across $t=0$, and both are contained strictly inside the final box. The localization argument therefore applies to the complete active patch and all lateral patches. In the predecessor, the bounded and unbounded domains agree around the lower perturbation and all other boundary pieces are planar faces. If the old excess is positive, their upper harmonic dimensions are the same by this localization. The union is connected after bounding, since an interior point below the plane can follow a path into the upper half-space with its part up to the first crossing confined to the compact lower perturbation. The upper box is connected. Hence for an old positive score $a$ and isolated active score $b\ge0$, the new bounded ordinary domain has score between $b$ and $\max(a,b,0)$ and has the exact old section. For $b>0$ the lower bound follows on the active patch, which carries the positive excess. For $b=0$ a nonempty planar boundary disk has locally the measure class of a half-space and gives the bound.
+
+\section{Application to marked Wolff templates}\label{sec:bridges}
+The dependence of the proof on intermediate quantities can be displayed as
+\begin{center}\small
+\begin{tabular}{@{}r@{\quad$\longrightarrow$\quad}l@{}}
+old cutoff and capped sweep & isotropic reset and repeated root\\
+coupling and two-phase geometry & conditional concentration at scale $s_m$\\
+conditional entropy and contraction & positive reference height $e(L(r,\eta))$\\
+continuous frame and uniform information bounds & continuous attenuation $f_r$\\
+sector comparison and active-root localization & upper and lower gluing bounds
+\end{tabular}
+\end{center}
+The input here is the isolated all-positive three-dimensional root of the companion exact-dimension construction \cite{seed}. Its physical signed-entropy and renewal estimate gives the strict excess
+\[
+        e_0=h_1/\chi_1-2>
+        \frac{21667200125}{953884995657993}.
+\]
+The finite generator is the nonpositive polyhedral graph on the octadic mesh of width $8^{-53}$, with the coplanar ring cuts and the same oriented octadic Whitney rule on every face. Its cutoff and limiting phase bounds come from the coarse graph of slope at most $13/16$ and the uniform displacement estimate $8H_0t/7$ for an omitted width tail, with $H_0=2^{-101}$. The coarse chart comparison gives both phase chains by applying the slope and displacement bounds to both the epigraph and the subgraph. The pyramid aperture is $1/5$ and the altered frozen graph is supported in the concentric square of halfwidth $1/4+2^{-44}$, so its frozen wall aperture is at most $5H_0$. The parent-wall clearance in the companion construction and the displacement sum bound the repeated aperture by a fixed multiple of $H_0$. The maximum child ratio is $1/8$. The finite face list and relative Whitney rule give a logarithmic side tail by Lemma~\ref{lem:edge}. The repeated template and physical planar entrance law here are the same as in the companion homogeneous calculation. Its stationary address law is unique within the root-law measure class by Theorem~\ref{thm:stationary}. The physical sign and surplus are the dependency on the companion paper.
+
+Before forward selection, make one macroblock in dimension three. Use the horizontal microcell array of truncated seed copies, with the witness in its outer collar. The geometry uses the fixed-slice comparison and the reset test. Proposition~\ref{prop:terminal-tail} uses the chart recordings at the physical scales $l8^{-b}$. In Proposition~\ref{prop:gain} the limiting laws on the retained pieces are the old root laws of dimension $2+e_0$. The same grid estimate and entropy argument preserve positive excess by taking the loss less than $e_0/2$. Choose the octadic $L$ large enough for both the reset and attenuation phase comparisons before choosing the cutoff depth. The resulting thin template with witness panels is the first full-amplitude reference $r_3$.
+
+In each higher dimension take the terminal sites by the marked-face rule of Proposition~\ref{prop:terminal-tail}, retaining only cuts from charts activated by the old cutoff. At any fixed old physical scale the supports are disjoint by nesting and strict contraction, and their chart types come from the finite frozen predecessor. The frozen two-sided comparison and sufficiently large face and wall clearances place the new terminal cubes in nested flat supports. The same two-phase comparison constants apply to the central homothety and the flat frame, since their fixed-slice bound depends on the frozen phase constants and the aperture bound. Choose $L$ large enough that the thin-aperture error in the reset test meets this comparison as well. The next full-amplitude reference is again a finite polyhedral template with octadic sites, and Section~\ref{sec:attenuation} supplies its continuous calibrated scores.
+
+The state in dimension $n$ consists of $(r_n,x_n,G_n,P_n,D_n,p_n)$, where $(r_n,x_n)$ is the mark of the realized active patch, $G_n$ is the unbounded precursor, and $P_n$ is its enclosing box. Choose the initial pole in $P_3\cap H_3$, with $H_n=\{t>0\}$ in the displayed geometric coordinates, and append zero at each step. The invariant is $D_n=G_n\cap P_n$ and $G_n=H_n\cup D_n$, since the complete lower compact perturbation lies in $P_n$. First attenuate $r_3$ to the initial selection target and enclose it in $P_3$. Given a state, Proposition~\ref{prop:gain} uses its full-amplitude mark $r_n$ to produce $r_{n+1}$ with the allotted loss. The selected attenuation gives $x_{n+1}$. Use the protected sector of the same state's $G_n$ for the retained region and insert the new active patch outside it. The next box is $P_{n+1}=P_n\times(-L_n,L_n)$ with $L_n$ large enough to enclose the two lower perturbations. The section is $D_n$, and the gluing bounds give score $f_{r_{n+1}}(x_{n+1})$ when that target exceeds the old score. Each pole lies in the upper part of its box. Standard Brownian motion exits each bounded open set almost surely, and continuity from an interior start places the exit on the boundary. The marked selection now gives Theorem~\ref{thm:growing}.
+
+In every witness block take the cutoff deep enough that the maximal terminal scale is small compared with the witness radii and slope. Under attenuation the panel radii and the upper bound on the reset displacement scale by $x>0$. Any open active patch contains a complete coded cylinder with closure in the patch, by full support, null omitted sets and shrinking diameters. Inside it take small open balls around the frozen witness centers, each meeting the final boundary by bilateral phase closeness. If a nonzero direction were a local translation direction in the patch, take a segment from a final boundary companion in this direction, of length a fixed fraction of the panel ball radius. Boundary membership is relatively closed along the segment and relatively open by local invariance. The whole segment would therefore lie on the boundary inside the thin slab about that panel. Applying this to all witness panels gives the normal inequalities in the finite-block section, which exclude the direction. The active patch persists after sector gluing. Decoding the finite record from the ordinary domain is an additional assertion.
+
+\section{Formal correspondence and reproduction}
+Import \lean{ABG5} for the two unconditional theorems. In \lean{ABG5.Primary}, \lean{ABG5.growing_wolff_excess} gives Theorem~\ref{thm:growing} with index $k=n-3$, and \lean{ABG5.g26_witnessed} gives the same domain and pole properties together with the marked references, their calibration and local rigidity. Both apply the closure theorems to \lean{ABG4.R42QuarterFinal.generator_and_high_sites}.
+
+The project uses Lean 4.36.0. The Lake manifest locks the companion ABG4 package and mathlib, with mathlib at \lean{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}. Run \lean{lake exe cache get} and then \lean{lake build} from the project root. The repository README gives the commands for the declaration and axiom checks.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule Module & Mathematical statements\\\midrule
+\lean{ABG5.Recursion} & Geometric series, rational windows, intermediate-value selection, a single compatible marked family.\\
+\lean{ABG5.Geometry} & Exact volume, tie equations, continuous marked positions and lengths, panel obstruction and the radial zero section.\\
+\lean{ABG5.FrameTiling} & Continuous labelled cube emission at clipping ties, pairwise disjoint interiors and a finite set of labels above each positive size cutoff.\\
+\lean{ABG5.Cap}, \lean{Pairing} & Planarity and reset similarity ratios. \lean{SliceHoles}, \lean{CapHoles} and \lean{ResetHoles} give disjoint-array, swept-cap and generation-limit exterior balls.  Every partial box maps to a full partner, with at most $2^d-1$ partial partners per full box.\\
+\lean{ABG5.Grid}, \lean{ExitGrid} & Floor-index coupling, including atoms on grid faces. Uniform list transfer for true Brownian exits on a fixed mesh along increasing exhaustions.\\
+\lean{ABG5.NestedGrid}, \lean{MovingGrid} & Actual nested exit laws, multiscale exterior balls, moving root lists, denominator retention and the G26 mesh ratio.\\
+\lean{ABG5.RepeatedCapGrid} & Transfers vanishing lists to the normalized finite-pole law of a supported repeated cap, given the generation displacement budget, old-list concentration, seam control and retained root mass.\\
+\lean{ABG5.Concentration}, \lean{CylinderConcentration} & Uniform concentration below an exact dimension and small lists for the ordinary cylinder exit law in bounded transverse strips. Concrete half-open cubes are treated in \lean{CubeLists}.\\
+\lean{ABG5.Entropy} & Countable-alphabet Shannon bound, tail-sum identity, overshoot bound and continuous limit of normalized block entropies.\\
+\lean{ABG5.Radial} & Angular Jacobian and tail estimates, likelihood telescoping, and extension of domination from generating rings.\\
+\lean{ABG5.Projection}, \lean{Transverse} & Cartesian Wiener marginal and equivalence of actual cylinder exit measure to old exit measure times Lebesgue.\\
+\lean{ABG5.ProductDimension}, \lean{CylinderDimension} & Exact-dimensional products and the actual Euclidean cylinder exit dimension $d+1$.\\
+\lean{ABG5.SectorSection} & Open, connected and bounded Euclidean sector gluings with the exact zero section, under the stated placement hypotheses.\\
+\lean{ABG5.Brownian} & Conditional forward selection with actual Euclidean exit measure, bounded connected open sets, poles, and frontier support.\\
+\lean{ABG5.Example} & Zero sections of unit boxes and concrete ordered rational windows.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Entrance and localization.}
+\lean{Harmonic.PlanarMass} derives lower root mass and leakage bounds for actual planar entrance by testing exterior balls below a coordinate lower bound.
+
+\lean{Harmonic.PlanarFlux} identifies the locally finite entrance law with the distributional Laplacian of height minus mean exit height.
+
+\lean{Harmonic.PoleComparison} proves mutual absolute continuity for interior poles and on Borel common boundary patches of open preconnected domains with almost surely finite exits from every interior pole. It uses the final rational-time window in \lean{Harmonic.LocalExitComparison}.
+
+\lean{Harmonic.VaryingDomains} proves coupled first-exit convergence when compact subsets of each open phase persist and the limiting boundary has exterior corkscrews, with almost surely finite exits. It gives weak finite-pole convergence and vague planar flux convergence under the common height and footprint bounds for the planar measures. It also proves convergence of moving patch masses under the corresponding compact-side convergence for the patches and a null limiting patch frontier.
+
+\lean{ABG5.ResetMotionGeometry} derives depth and width truncation from the recursive similarities and the local mounting condition on the pieces. It supplies compact-side convergence, including the flat endpoint. \lean{ABG5.AttenuationDomains} then transfers the moving patch masses to the normalized root cylinder probabilities.
+
+\paragraph{Radial and inherited exits.}
+\lean{ABG5.RadialBrownian} derives the polar transition from the planar Gaussian law. \lean{ABG5.RadialPath} and \lean{ABG5.RadialTransverse} bound the actual annular path law in the canonical Euclidean sector coordinates as in Theorem~\ref{thm:radial}.
+
+\lean{ABG5.InheritedSector} uses this law to compare actual lateral exits projected onto the old domain. \lean{ABG5.GluedBoundaryCover} gives the literal active and lateral windows, the boundary cover, and the flat and seam dimension bounds when the closed lower supports are disjoint and lie in the open clipping box. The resulting equality of the glued and isolated active scores uses the active and inherited dimension bounds.
+
+\lean{ABG5.PhysicalSectorStep} constructs the placement, clipping box and retained pole. It uses the positive-score clipping equality in \lean{ABG5.ClippedScore}. The theorem \lean{brownian_physical_forward} applies the physical step at every dimension of a single selected sequence. The reference fields supply continuous actual scores, a positive seed and an arbitrary-loss raise.
+
+\paragraph{Uniform comparison at entries.}
+\lean{ABG5.LocalReturnGeometry} gives a two-way power comparison for normalized planar entrance on an inner boundary patch of a common spherical window. The global domains have uniform bilateral local models. These give localized logarithmic Harnack chains and planar flux doubling. The proof splits the actual inner-sphere entrances by clearance and uses the exterior-ball displacement bound on the small-clearance part. \lean{ABG5.EntryComparison} gives affine edge-tube decay from opposite-phase corkscrews and doubling. It transfers the local inequalities through a retained-region cover when the strip bound and the aperture mass comparisons are supplied.
+
+\lean{ABG5.NestedResetApertures} derives old-fluid agreement and equality of descendant cells from first-generation flatness, separation and containment. With the phase and coverage estimates, this yields the two-way power comparison for the actual future laws in their original orientations.
+
+\paragraph{Information and exact dimension.}
+\lean{ABG5.AddressLaw} defines finite-word future laws and transfers normalized cylinder information between equivalent laws.
+\lean{ABG5.StationaryAddress} constructs an equivalent stationary ergodic law with the stated power comparison for every conditioned future.
+\lean{ABG5.InformationRate} proves the countable-alphabet Shannon--McMillan limit with finite first-letter entropy. It identifies the normalized block-entropy limit with the same integral.
+\lean{ABG5.NestedAddressCoding} proves that the encoder and decoder preserve the physical measure and identify the cylinder masses when the nested cells cover almost every point. The relative wall margins and summable strip estimates yield the inner and outer ball containments.
+\lean{ABG5.AddressDimension} then gives almost-everywhere local dimension $h/\chi$ for the actual finite-pole Brownian exit measure restricted to a positive-mass aperture and normalized there. The theorem assumes a measurable coding that preserves the aperture measure and cylinder masses, uniformly contracting positive sides, two-sided power comparison for root futures, finite information and logarithmic contraction moments of the marginal envelope, and inner and outer cylinder ball containments with a summable tail for their logarithmic width error. It yields the stationary entropy $h$ and mean contraction $\chi>0$, and transfers their rates from the stationary law to the aperture law.
+
+\paragraph{Uniform entropy defect.}
+\lean{ABG5.EntropyDefect} bounds the relative entropy under a power domination and proves the entropy defect estimate for countable pairs with finite marginal and joint entropies. Its conditional-kernel formulation uses a uniform upper comparison of each future with a root reference and the reverse comparison of that reference with the future marginal. The resulting bound is independent of the block lengths when the comparison constants are uniform.
+
+\paragraph{Attenuation score.}
+\lean{ABG5.ScoreContinuity} derives continuity of stationary cylinders, finite-block entropies, and the mean logarithmic side from continuous root cylinders, uniform rooted power comparison, and common one-letter side, tail, and counting estimates. It permits zero-sized labels with vanishing mass. The entropy defect gives continuity of the entropy rate, and the positive lower bound for the contraction gives continuity of the score $\max(0,h/\chi-d)$. \lean{ABG5.OutwardReferenceScore} identifies this capped aperture rate with the finite-pole Wolff score. It uses the flat part of the boundary outside the compact lower support. The actual half-space law supplies the score zero.
+
+\lean{ABG5.ActualFrameTail} proves a uniform power estimate for the flux of small emitted cubes in the projected two-width frame. The proof counts the actual full partners and stops at the first small pitch. \lean{ABG5.ActualFlatFrameTail} derives the height envelope from the aligned thin supports. The boundary along each coordinate cut lies in the initial plane, where its planar flux is zero by the affine tube estimate. The raw frame cubes therefore cover the actual projected law almost surely.
+
+\lean{ABG5.AttenuationRootTail} bounds the root-normalized mass of the small supports in the refined frame and scaled central prototype by a power of their size, uniformly over attenuation.
+\lean{ABG5.AttenuationRootSiteCount} obtains the counting bound and common finite sets of large labels from the flat-frame and marked-face packing. The root-law side tail and this counting bound give finite entropy and an integrable logarithmic contraction for the actual stationary marginal. \lean{ABG5.AttenuationWolffContinuity} uses these facts and mutual absolute continuity of planar entrance and finite-pole aperture laws to give continuity of the finite-pole score. Its geometric inputs include physical root-cylinder motion, the first-letter coding and the ball trap.
+
+\paragraph{Analytic realization in Lean.}
+\lean{ABG5.OctadicResetDisplacement} uses the marked supports to bound actual continuation from the frozen domain on the octadic mesh, with a vanishing displacement error. \lean{ABG5.OctadicResetGrid} covers each closed support by at most \(2^N\) half-open cells. \lean{ABG5.PhysicalTerminalTail} obtains uniform terminal width tails with the stated cut recordings and enclosing-ball comparisons.
+
+\lean{ABG5.OctadicFrozenRetained} obtains a finite cover from the installed rectangular lattice. The discarded flux is bounded by the sum of powers of the relative collar and strip widths.
+
+\lean{ABG5.OctadicPhysicalRaise} chooses a positive seam budget before the pitch and cutoff families. The budget and the predecessor's exact aperture rate give the arbitrary-loss inequality.
+
+The same argument accounts for the collar tent carrying the independent normals.
+Fix a ball around its center with sufficiently small frozen entrance flux.
+The distributional flux bound is uniform over bounded lower depths and bounded ball centers.
+Choose the pitch so that the added part of the tent lies in the concentric ball of half the radius.
+At a frozen exit outside the observation ball, the octadic continuation compares the marked domain to the pure sweep on shells smaller than the buffer.
+The exceptional mass and the retained-window loss enter the same list budget.
+\lean{ABG5.G26WitnessFlux} and \lean{ABG5.OctadicExceptionalDisplacement} prove these estimates in the moving cap coordinates.
+
+\lean{ABG5.OctadicFrozenLayout} constructs the literal symmetric microcell array and its observation windows from the predecessor geometry. \lean{ABG5.TiltedTerminalCoverage} obtains almost-sure coverage through all word depths. \lean{ABG5.TiltedAttenuationRootLaw} identifies the physical apertures with the tilted coordinates and constructs the root address law. The independent-normal obstruction uses the positive-width reset window in each open active patch.
+
+\lean{ABG5.OctadicMarkedCutoff} propagates the signed affine disk and foot marks through the exact word similarities. Given the uniform model of the frozen prototype, the local models at the word cutoffs yield global two-phase paths via \lean{ABG5.PhaseUniformization}. The limiting lower support is compact and its true root aperture has positive mass.
+
+\lean{ABG5.OctadicMarkedTerminal} applies this construction at full amplitude to the maximal admissible cubes on the bounded marked faces. Its word supports agree with the original installed terminal supports under the exact centered affine poses.
+
+\lean{ABG5.MountedAttenuationReference} constructs the outward reference from the mounted root and first-level data. The compact support gives the full boundary cover, while the word patches supply active and vanishing cylinder motion. The open-aperture coding and frontier coding give the same law.
+
+\lean{ABG5.AttenuationPrefixReference} derives the uniform prefix comparison from physical Brownian returns, the first-generation placements, and all-depth coverage. The flat endpoint has the normalized embedded volume law. The reference uses the uniform phase and metric containment estimates for the concrete placements.
+
+\lean{ABG5.AttenuationFirstGeneration} constructs the fixed-label centered geometry from the actual frame sites. Its normalized placement theorem takes the fixed central prototype and its signed marks as inputs.
+
+\lean{ABG5.AttenuationMetricTrap} derives the inner and outer ball estimates from the relative wall-strip flux. The marked family keeps the same clock and coding under horizontal translation. \lean{ABG5.CenteredReferenceTranslation} transports its normalized planar laws and physical motion, and preserves the Wolff score at the translated finite pole.
+
+\lean{ABG5.LiteralCenteredAttenuationFlatOmissions} uses the actual planar raw-frame tail to prove a null first-generation omission in the outer frame. The central part uses the signed affine chart seams. \lean{ABG5.CenteredAttenuationNullAddress} transports the omission estimate through each positive word by Brownian similarity and the common-window exit-law comparison. A narrower aperture inside each original window supplies a flux-null moving wall and preserves the original cylinder mass.
+
+\lean{ABG5.LiteralCenteredAttenuationReference} gives the finite-pole aperture exponent at each amplitude alongside the continuous Wolff score. Its metric coding uses the original clock in the observed coordinates. Thus one reference supplies both the intermediate-value selection and the positive-aperture dimension needed in the next lift.
+
+\lean{ABG5.G26AffineRecursiveGeometry} proves finite-affine descriptions for the actual width cutoffs in the swept family. \lean{ABG5.G26PolyhedralEdges} carves the finite sign-cell atlas into disjoint octadic marked windows and records the true root rim and affine edges. The window orientations, aperture inclusion and near-edge counting apply to the actual swept cap. \lean{ABG5.G26LiteralCenteredReference} chooses the attenuation constants for a sufficiently thin cap from this family and constructs its literal finite-pole reference, including the half-space at amplitude zero.
+
+A supplied native atlas can define both the finite-pole reference and its terminal marks.
+At full amplitude, the active letters are exactly the sites of that atlas.
+The same encoder supplies the normalized entrance law in the sweep coordinates, with first apertures equal to the actual marked double pyramids.
+The terminal alphabet can vary with the cutoff level.
+\lean{ABG5.G26IndexedSweptCoding} fixes the power comparison constants before the pitch and obtains stationary entropy and contraction moments from the collective width tails.
+
+\lean{ABG5.G26SaturatedTerminalPacking} constructs the actual maximal oriented atlas and proves that the interior relative frontiers are genuinely nonflat. \lean{ABG5.G26SaturatedShortSite} chooses the short-support distance constant before the charts and stopping depths. \lean{ABG5.G26ActualJunctionFactory} obtains the records in the two ramps, plateau and fixed junctions from the actual predecessor charts. \lean{ABG5.G26NativeRecordAssembly} reads the first active label from the actual normalized entrance law and puts its short-support event into the recorded cuts and the two transported tip tubes. The enclosing ball is compared to the mass of that same physical root. \lean{ABG5.G26ClosedNativeForward} composes these estimates and supplies the terminal records of every literal request in the forward rule.
+
+\lean{ABG5.InitialMacrocellGain} verifies the same-dimensional transfer of grid concentration to the repeated three-dimensional initial root. The seed construction takes the companion high-site estimates and produces one continuous three-dimensional reference with strict score above $21667200125/1907769991315986$. The same choice of cutoff satisfies the three independent normal tests at every positive attenuation. With the Round 42 estimates and the native terminal records, \lean{ABG5.g26_witnessed} gives one marked sequence with rigidity of every positive attenuation of each active reference, the finite interior poles, the exact sections, and the strict excess increments.
+\begin{thebibliography}{9}
+\bibitem{ABG} M. Albert, M. Badger and A. Genschaw, \emph{One-ring Bourgain alternative and a 5-decimal bound on the dimension of harmonic measure}, \href{https://arxiv.org/html/2610.28037v1}{arXiv:2610.28037v1}, 2026.
+\bibitem{G26} H. Tang and Z. Zheng, \emph{A recursive construction of growing harmonic-measure excess}, round 26, 2026. \href{https://github.com/alizeisnotalice/Math-Research-2/tree/f8cbc3d2ed6029628e29bc1adc7724d2a08357f9/harmonic-measure-bourgain/paper/growing-wolff-excess}{Pinned source and bilingual manuscript}.
+\bibitem{seed} H. Tang, Y. Peng and Z. Zheng, \emph{Calibrating an exact dimension for a three-dimensional Brownian exit law}, companion manuscript, 2026. See its homogeneous surplus and outward template construction. \href{https://github.com/alizeisnotalice/abg4-exact-dimension-lean/blob/b15ef4231271a01a4eea7d9c0411398b16d07f26/paper/paper-en.pdf}{Companion manuscript at the locked source revision}.
+\bibitem{GO} F. W. Gehring and B. G. Osgood, \emph{Uniform domains and the quasi-hyperbolic metric}, J. Analyse Math. \textbf{36} (1979), 50--74. \href{https://doi.org/10.1007/BF02798768}{DOI}.
+\bibitem{JK} D. S. Jerison and C. E. Kenig, \emph{Boundary behavior of harmonic functions in nontangentially accessible domains}, Adv. Math. \textbf{46} (1982), 80--147. \href{https://doi.org/10.1016/0001-8708(82)90055-X}{DOI}.
+\bibitem{LNV} J. L. Lewis, K. Nystr\"om and A. L. Vogel, \emph{On the dimension of $p$-harmonic measure in space}, J. Eur. Math. Soc. \textbf{15} (2013), 2197--2256. \href{https://doi.org/10.4171/JEMS/420}{DOI}.
+\bibitem{LVV} J. L. Lewis, G. C. Verchota and A. L. Vogel, \emph{Wolff snowflakes}, Pacific J. Math. \textbf{218} (2005), 139--166. \href{https://doi.org/10.2140/pjm.2005.218.139}{doi:10.2140/pjm.2005.218.139}.
+\end{thebibliography}
+\end{document}
