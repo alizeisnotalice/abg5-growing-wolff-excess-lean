@@ -13,3 +13,7 @@ The locked checkout built `ABG5.Example` and interpreted its `main` with `lake e
 ## Locked geometry build
 
 The locked checkout built `ABG5.Example` and `ABG5.G26Closure` with Lake in a separate 9,002-job build. Lean then compiled `checks/ClosureAudit.lean` with its Lake import configuration and reported only the three standard axioms for the two seed-conditional endpoints and the expanded first-exit statement. [Closure audit code](../checks/ClosureAudit.lean) · [Closure audit output](closure-locked-audit.txt)
+
+## Full standalone build
+
+On 7 December 2026, the locked checkout completed `lake --fail-fast build` with exit status 0 and 18,177 jobs. Lake restored cache artifacts matching the exact companion dependency and reused the checkout's completed geometry modules. The build compiled `ABG5.Primary` and the root module `ABG5`, including the unconditional growing-excess theorem. [Primary declarations](../ABG5/Primary.lean)
